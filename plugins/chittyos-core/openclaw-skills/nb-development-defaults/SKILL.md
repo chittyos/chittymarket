@@ -388,6 +388,25 @@ scaffolding a new artifact. **It does not fire** on editing existing code, fixin
 bug, wiring two existing functions together, or any change whose `composes_with` is
 already known. If you are not adding a new box to the system, skip it.
 
+**It fires at suggestion time, not only at build time.** Recommending something is
+proposing it. Before you suggest a new capability, or a change to what an existing
+one covers, run the same check — and this includes an automation, a schedule, a
+monitor, an integration, an agent, a skill, or a workflow you offer unprompted
+("want me to check this every week?"). Changing what an existing capability is
+responsible for counts; editing its code does not. The suggestion you present must
+already carry:
+
+- the existing capability or work item it extends, or why extending one is unsuitable;
+- the configuration, SOP, and manifest dependencies it touches;
+- the authorization it needs, as one consolidated request;
+- where the work is registered and how it stays synchronized;
+- the expected value against what it costs to run and to maintain.
+
+Prefer reuse or extension; justify standalone creation. A capability that lives in
+another provider's native surface (a scheduled task in a different assistant, for
+example) may be invisible from where you stand — if you could not look there, say
+which surface you could not see instead of concluding nothing exists.
+
 **If `/helper` or the registry is unreachable:** say so explicitly, state which
 discovery step you could not complete, and treat any resulting design as provisional.
 Silent skip is the failure mode — an unavailable navigator is a caveat on your
@@ -507,7 +526,8 @@ Every dispatched subagent should default to `ch1tty/cast` for orchestration and 
 - Default to persistence over repetition:
   - if a preference or workflow is recurring, encode it in a skill, hook, config, script, or AGENTS layer
   - do not make the user restate stable preferences every session
-- When a workflow is obviously repetitive, propose or create automation rather than leave it manual.
+- When a workflow is obviously repetitive, propose or create automation rather than leave it manual —
+  after the discovery-first check above, and by extending an existing capability where one fits.
 - If blocked, surface the blocker crisply and state the next concrete step.
 
 ## Correction Loop Rules
