@@ -5,8 +5,8 @@
   "description": "Capabilities grouped by supported channel",
   "counts": {
     "ch1tty": 152,
-    "chatgpt": 127,
-    "claude_ai": 127,
+    "chatgpt": 128,
+    "claude_ai": 128,
     "claude_code": 152,
     "claude_desktop": 151,
     "codex": 151,
@@ -1241,6 +1241,14 @@
         "group_assignment_source": "category"
       },
       {
+        "id": "chittycanon://capability/govern/block-chittyid-generation",
+        "name": "Block ChittyID Generation",
+        "group": "govern",
+        "execution_class": "@chitty/workspace",
+        "visibility": "recommended",
+        "group_assignment_source": "override"
+      },
+      {
         "id": "chittycanon://capability/govern/claude-md-management",
         "name": "CLAUDE.md Management",
         "group": "govern",
@@ -2257,6 +2265,14 @@
         "execution_class": "@chitty/connectors",
         "visibility": "advanced",
         "group_assignment_source": "category"
+      },
+      {
+        "id": "chittycanon://capability/govern/block-chittyid-generation",
+        "name": "Block ChittyID Generation",
+        "group": "govern",
+        "execution_class": "@chitty/workspace",
+        "visibility": "recommended",
+        "group_assignment_source": "override"
       },
       {
         "id": "chittycanon://capability/govern/claude-md-management",
