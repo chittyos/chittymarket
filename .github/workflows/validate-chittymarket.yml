@@ -116,6 +116,8 @@ jobs:
       # on synthetic records, and checks the doc renderer and the view generator agree.
       - name: scripts/tests/test_router_doc_tables.py
         run: python3 scripts/tests/test_router_doc_tables.py
+      - name: MCP portal definitions + plan tests
+        run: node --test scripts/tests/test-mcp-portal-defs.mjs
 
       # 1b. Matter-leak gate: no concrete legal matter may appear in a governed,
       #     published definition (legal-operating-defaults §15). Shape-matching only —
@@ -232,6 +234,14 @@ jobs:
       #     unresolved canonical definitions remain HOLD and cannot be synced.
       - name: Identity-first Market reconciliation
         run: python3 scripts/market-reconcile.py audit
+
+      # market-reconcile.py only APPENDS manifest entries, so a row written before
+      # its artifact became canonical is invisible to every other gate (verified:
+      # audit, overlay-coverage and overlay-schema all passed on #257's unbound
+      # row). Hard invariant on source=canonical rows, plus a ratchet on the
+      # pre-canonical standalone.path backlog.
+      - name: Canonical manifest binding
+        run: python3 scripts/tests/test-canonical-manifest-binding.py
 
       - name: Materialized overlay idempotency
         run: |

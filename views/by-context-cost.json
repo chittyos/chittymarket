@@ -5,8 +5,8 @@
   "description": "Capabilities grouped by execution context cost",
   "counts": {
     "high": 12,
-    "low": 45,
-    "medium": 95
+    "low": 46,
+    "medium": 94
   },
   "groups": {
     "high": [
@@ -108,6 +108,14 @@
       }
     ],
     "low": [
+      {
+        "id": "chittycanon://capability/govern/block-chittyid-generation",
+        "name": "Block ChittyID Generation",
+        "group": "govern",
+        "execution_class": "@chitty/workspace",
+        "visibility": "recommended",
+        "group_assignment_source": "override"
+      },
       {
         "id": "chittycanon://capability/workspace/checkpoint-manager",
         "name": "Checkpoint Manager",
@@ -477,14 +485,6 @@
         "execution_class": "@chitty/connectors",
         "visibility": "advanced",
         "group_assignment_source": "category"
-      },
-      {
-        "id": "chittycanon://capability/govern/block-chittyid-generation",
-        "name": "Block ChittyID Generation",
-        "group": "govern",
-        "execution_class": "@chitty/workspace",
-        "visibility": "recommended",
-        "group_assignment_source": "override"
       },
       {
         "id": "chittycanon://capability/ship/block-direct-deploy",
