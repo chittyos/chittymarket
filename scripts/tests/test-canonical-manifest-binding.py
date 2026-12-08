@@ -104,6 +104,35 @@ CAPABILITY_MISMATCH_EXEMPT = {
 }
 
 
+# Rows carrying a standalone.path whose id matches NO canonical definition. The
+# identity ratchet above only sees rows that already match a definition, so without
+# this set a path-carrying row with a drifted id (`hookify-block-local-mint`,
+# `hook-block-local-mint-local`) is checked by nothing -- a hole the earlier
+# path-count ratchet did cover. Matched-or-pinned closes it.
+#
+# Nine of these 16 are the remaining hookify rules. They have no canonical
+# definition at all, so converting one means authoring canonical/hooks/<name>.md
+# AND binding its row -- block-chittyid-generation is the worked example.
+UNMATCHED_PATH_ROWS = {
+    'agent-chittyagent-neon-schema',
+    'agent-chittyagent-schema',
+    'hook-block-direct-deploy',
+    'hook-block-governance-edits',
+    'hook-canon-certification-gate',
+    'hook-chittyid-accountability',
+    'hook-claude-person-not-thing',
+    'hook-require-pr-workflow',
+    'hook-session-identity-card',
+    'hook-suggest-chittyconnect',
+    'hook-validate-entity-types',
+    'plugin-chittyagent',
+    'plugin-chittycommand',
+    'plugin-chittyhelper',
+    'plugin-github-workflows',
+    'plugin-legal-arsenal',
+}
+
+
 def frontmatter(path):
     text = path.read_text(encoding="utf-8")
     if not text.startswith("---\n"):
@@ -180,6 +209,19 @@ def main():
                 failures.append(f"{rid}: capability={row.get('capability')!r} but its "
                                 f"own definition ({name}) declares {want_cap!r}")
 
+    # Matched-or-pinned: every path-carrying row must be accounted for, whether or
+    # not its id resolves to a definition.
+    for row in rows:
+        rid = row.get("id") or "<no id>"
+        if "path" not in (row.get("standalone") or {}):
+            continue
+        if owner(rid) or rid in UNMATCHED_PATH_ROWS:
+            continue
+        failures.append(
+            f"{rid}: carries standalone.path={row['standalone']['path']!r} but its id "
+            f"matches no canonical definition and it is not pinned. Either its id "
+            f"drifted from the definition name, or a new unbound row was added.")
+
     added = sorted(set(unbound) - KNOWN_UNBOUND)
     if added:
         failures.append(
@@ -189,7 +231,8 @@ def main():
             f"drop standalone.path) rather than adding it to the list.")
 
     print(f"canonical rows: {len(claimed)}   unbound backlog: {len(unbound)}"
-          f" (pinned: {len(KNOWN_UNBOUND)})")
+          f" (pinned: {len(KNOWN_UNBOUND)})   unmatched path rows: "
+          f"{len(UNMATCHED_PATH_ROWS)}")
     if failures:
         print(f"\nFAIL: {len(failures)} manifest binding defect(s)\n")
         for f in failures:
