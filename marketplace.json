@@ -1972,14 +1972,16 @@
       "access": "read",
       "enabled": true,
       "installMode": "standalone",
+      "source": "canonical",
       "standalone": {
         "available": true,
-        "type": "hook",
-        "path": "~/.claude/hooks/hookify.block-chittyid-generation.local.md"
+        "type": "hook"
       },
       "ch1tty": {
         "available": false
       },
+      "canon_uri": "chittycanon://core/services/chittymarket#hooks/block-chittyid-generation",
+      "capability": "chittycanon://capability/govern/block-chittyid-generation",
       "tags": [
         "chittyid",
         "security",

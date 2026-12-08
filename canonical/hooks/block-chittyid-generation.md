@@ -1,5 +1,6 @@
 ---
 name: block-chittyid-generation
+canon_uri: chittycanon://core/services/chittymarket#hooks/block-chittyid-generation
 kind: hook
 canonical_capability_ref: chittycanon://capability/govern/block-chittyid-generation
 plugin: chittyos-governance
