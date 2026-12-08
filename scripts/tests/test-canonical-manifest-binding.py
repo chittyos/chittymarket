@@ -5,104 +5,191 @@ WHY THIS EXISTS
 ---------------
 #257 shipped `block-chittyid-generation` as a canonical hook but never updated its
 root-manifest row. The row kept `installMode: standalone` pointing at
-`~/.claude/hooks/hookify.block-chittyid-generation.local.md` -- a file that exists on
-no host -- and carried neither `source: canonical`, `canon_uri` nor `capability`.
+`~/.claude/hooks/hookify.block-chittyid-generation.local.md` -- a file on no host --
+and carried none of `source` / `canon_uri` / `capability`.
 
-Every existing gate passed with that defect present. Verified by setting the fix
-aside and re-running them: `market-reconcile.py audit`, `check-overlay-coverage.sh`
-and `validate-overlay-schema.py` all returned 0. The cause is structural:
-`market-reconcile.py` only APPENDS manifest entries (`build_new_manifest`) and never
-reconciles one that already exists, so a row written before its artifact became
-canonical is invisible to CI forever.
+No existing gate saw it. Verified by setting the fix aside and re-running:
+`market-reconcile.py audit`, `check-overlay-coverage.sh` and
+`validate-overlay-schema.py` all returned 0 with the defect present. The cause is
+structural: `market-reconcile.py` only APPENDS manifest entries
+(`build_new_manifest`) and never reconciles one that already exists, so a row
+written before its artifact became canonical is invisible to CI forever.
 
 WHAT IS ENFORCED
 ----------------
-1. HARD INVARIANT, on every row declaring `source: canonical`:
-     - non-empty `canon_uri` and `capability`
-     - no `standalone.path` (no generated canonical row has one)
-     - `canon_uri` agrees with the canonical definition's own frontmatter
-   True for all 45 such rows as of this commit.
+Rows are matched to definitions by IDENTITY (`<kind>-<name>` or bare `name`), not by
+`canon_uri`, because the defect being guarded against is precisely a row with no
+`canon_uri`.
 
-2. RATCHET, on the pre-canonical bulk import: rows still carrying a
-   `standalone.path` may only DECREASE. 45 remain (16 skills, 9 agents, 9 hooks,
-   6 plugins, 5 in-repo paths). They predate the canonical pipeline and are not
-   claimed as canonical, so the hard invariant exempts them -- but a new one must
-   never be added, and each conversion must lower the floor. Same idiom as
-   scripts/tests/test-map-pairs-cannot-shrink.sh, inverted.
+1. HARD INVARIANT on every row declaring `source: canonical` (45 today):
+     - non-empty `canon_uri` and `capability`
+     - no `standalone.path`
+     - `canon_uri` equals ITS OWN definition's `canon_uri` (or the `canonical_uri`
+       alias, which 11 definitions use)
+     - `capability` equals ITS OWN definition's `canonical_capability_ref`
+   Checking that a URI merely exists somewhere is not enough: a row pointed at
+   another artifact's definition is still unbound.
+
+2. IDENTITY RATCHET on the pre-canonical backlog: a row that matches a canonical
+   definition but does not declare `source: canonical` must be in KNOWN_UNBOUND
+   below. 31 such rows exist. Pinning the SET rather than a count is deliberate --
+   an earlier draft capped the number of rows carrying a `standalone.path`, and a
+   commit that added one unbound row while converting another passed at net zero.
+   Identity has no such hole, and it also catches an unbound row that carries no
+   path at all (`neon` and `plugin-skill-creator` are already in that state).
+
+Frontmatter is parsed with yaml.safe_load. A hand-rolled regex kept the surrounding
+quotes, and 75 `canonical/mcp-portal/*.md` definitions quote their `canon_uri`,
+which would have reddened a correct future PR.
 """
 import json
 import pathlib
-import re
 import sys
+
+import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
-# Lower this when rows are converted. Never raise it.
-LEGACY_STANDALONE_PATH_CEILING = 45
+# Row-id prefixes the manifest uses for each canonical kind.
+ID_PREFIXES = ("hook-", "skill-", "agent-", "tool-", "workflow-", "mcp-",
+               "plugin-", "command-", "job-")
+
+# Rows with a canonical definition that do not yet declare source: canonical.
+# Remove an entry when you bind it. NEVER add one: a new entry means a canonical
+# artifact shipped with an unbound manifest row, which is the #257 defect.
+KNOWN_UNBOUND = {
+    'agent-chittyagent-canon',
+    'agent-chittyagent-chatgpt',
+    'agent-chittyagent-claude',
+    'agent-chittyagent-cloudflare',
+    'agent-chittyagent-connect',
+    'agent-chittyagent-notion',
+    'agent-chittyagent-register',
+    'neon',
+    'plugin-chittyagent-autobot',
+    'plugin-skill-creator',
+    'skill-checkpoint',
+    'skill-chitty-cleanup',
+    'skill-chitty-deploy',
+    'skill-chitty-health',
+    'skill-chitty-pipelines',
+    'skill-chitty-registry',
+    'skill-chittycontext',
+    'skill-chittyos-compliance',
+    'skill-chittyxl',
+    'skill-dispute',
+    'skill-docket',
+    'skill-evidence-collect',
+    'skill-fact-governance',
+    'skill-goal-creator',
+    'skill-hygiene',
+    'skill-legal-operating-defaults',
+    'skill-market',
+    'skill-nb-development-defaults',
+    'skill-skill-creator',
+    'skill-startup-mode',
+    'skill-wrangler-audit',
+}
+
+# Pre-existing on main, surfaced the first time capability was compared to the
+# definition rather than merely required to be non-empty. The row points at the
+# PLUGIN's capability while the skill's own definition declares its own:
+#   row        chittycanon://capability/market/chittymarket-manager
+#   definition chittycanon://capability/market/manifest-forge   (manifest-forge.md)
+# Both records exist in capabilities.generated.json. Re-pointing a row's capability
+# is an identity change and needs an owner's call, so it is pinned here rather than
+# rewritten. Remove this entry when that decision lands.
+CAPABILITY_MISMATCH_EXEMPT = {
+    "skill-manifest-forge",
+}
 
 
-def frontmatter_field(path, field):
+def frontmatter(path):
     text = path.read_text(encoding="utf-8")
     if not text.startswith("---\n"):
-        return None
-    block = text[4:].split("\n---", 1)[0]
-    m = re.search(rf"^{field}:\s*(\S.*?)\s*$", block, re.MULTILINE)
-    return m.group(1) if m else None
+        return {}
+    try:
+        data = yaml.safe_load(text[4:].split("\n---", 1)[0])
+    except yaml.YAMLError:
+        return {}
+    return data if isinstance(data, dict) else {}
 
 
-def canonical_defs():
-    """name -> path, for every canonical definition on disk."""
-    out = {}
-    for path in sorted(ROOT.glob("canonical/*/*.md")):
-        name = frontmatter_field(path, "name")
-        if name:
-            out.setdefault(name, path)
-    return out
+def definition_uri(fm):
+    """canon_uri, or the canonical_uri alias that market-reconcile.py:351 accepts."""
+    return fm.get("canon_uri") or fm.get("canonical_uri")
 
 
 def main():
     rows = json.loads((ROOT / "marketplace.json").read_text(encoding="utf-8"))["artifacts"]
-    defs = canonical_defs()
-    failures = []
 
+    defs = {}
+    for path in sorted(ROOT.glob("canonical/*/*.md")):
+        fm = frontmatter(path)
+        name = fm.get("name")
+        if not name:
+            continue
+        if name in defs:
+            print(f"FAIL: two canonical definitions share name {name!r}: "
+                  f"{defs[name][0].name} and {path.name}")
+            return 1
+        defs[name] = (path, fm)
+
+    def owner(row_id):
+        if row_id in defs:
+            return row_id
+        for prefix in ID_PREFIXES:
+            if row_id.startswith(prefix) and row_id[len(prefix):] in defs:
+                return row_id[len(prefix):]
+        return None
+
+    failures = []
     claimed = [r for r in rows if r.get("source") == "canonical"]
-    for row in claimed:
-        rid = row.get("id", "<no id>")
+    unbound = []
+
+    for row in rows:
+        rid = row.get("id") or "<no id>"
+        name = owner(rid)
+        if name and row.get("source") != "canonical":
+            unbound.append(rid)
+            continue
+        if row.get("source") != "canonical":
+            continue
+
         for field in ("canon_uri", "capability"):
             if not row.get(field):
                 failures.append(f"{rid}: source=canonical but {field} is missing/empty")
         if "path" in (row.get("standalone") or {}):
-            failures.append(
-                f"{rid}: source=canonical but carries standalone.path="
-                f"{row['standalone']['path']!r}; canonical rows carry no path, and a "
-                f"stale one points nowhere"
-            )
-        # Cross-check against the definition, matched by exact canon_uri only.
-        # Never match on a null -- a predicate that matches the null case matches
-        # everything, which is how the first draft of this check "found" 109 rows
-        # claiming one definition.
-        uri = row.get("canon_uri")
-        if uri:
-            owners = [p for n, p in defs.items() if frontmatter_field(p, "canon_uri") == uri]
-            if not owners:
-                failures.append(
-                    f"{rid}: canon_uri={uri} matches no canonical definition's frontmatter"
-                )
-            elif len(owners) > 1:
-                names = ", ".join(sorted(p.name for p in owners))
-                failures.append(f"{rid}: canon_uri={uri} is claimed by {len(owners)} definitions ({names})")
+            failures.append(f"{rid}: source=canonical but carries standalone.path="
+                            f"{row['standalone']['path']!r}; canonical rows carry none")
+        if not name:
+            failures.append(f"{rid}: source=canonical but no canonical definition has "
+                            f"a matching name (tried bare id and {len(ID_PREFIXES)} prefixes)")
+            continue
 
-    legacy = [r for r in rows if "path" in (r.get("standalone") or {})]
-    if len(legacy) > LEGACY_STANDALONE_PATH_CEILING:
-        added = ", ".join(sorted(r.get("id", "?") for r in legacy)[:10])
+        _, fm = defs[name]
+        want_uri, want_cap = definition_uri(fm), fm.get("canonical_capability_ref")
+        if want_uri and row.get("canon_uri") != want_uri:
+            failures.append(f"{rid}: canon_uri={row.get('canon_uri')!r} but its own "
+                            f"definition ({name}) declares {want_uri!r}")
+        if want_cap and row.get("capability") != want_cap:
+            if rid in CAPABILITY_MISMATCH_EXEMPT:
+                print(f"  known: {rid} capability points at {row.get('capability')}, "
+                      f"definition declares {want_cap}")
+            else:
+                failures.append(f"{rid}: capability={row.get('capability')!r} but its "
+                                f"own definition ({name}) declares {want_cap!r}")
+
+    added = sorted(set(unbound) - KNOWN_UNBOUND)
+    if added:
         failures.append(
-            f"{len(legacy)} rows carry standalone.path, ceiling is "
-            f"{LEGACY_STANDALONE_PATH_CEILING}. A new unbound row was added. "
-            f"Rows: {added}..."
-        )
+            f"{len(added)} row(s) have a canonical definition but do not declare "
+            f"source: canonical, and are not in KNOWN_UNBOUND: {', '.join(added)}. "
+            f"This is the #257 defect. Bind the row (source/canon_uri/capability, "
+            f"drop standalone.path) rather than adding it to the list.")
 
-    print(f"canonical rows: {len(claimed)}   legacy standalone.path rows: "
-          f"{len(legacy)}/{LEGACY_STANDALONE_PATH_CEILING}")
+    print(f"canonical rows: {len(claimed)}   unbound backlog: {len(unbound)}"
+          f" (pinned: {len(KNOWN_UNBOUND)})")
     if failures:
         print(f"\nFAIL: {len(failures)} manifest binding defect(s)\n")
         for f in failures:
@@ -111,7 +198,11 @@ def main():
               "entry: fix the row in marketplace.json, and canon_uri in the "
               "canonical definition's frontmatter.")
         return 1
-    print("PASS: every canonical row is bound; legacy backlog has not grown")
+    bound_now = sorted(KNOWN_UNBOUND - set(unbound))
+    if bound_now:
+        print(f"NOTE: now bound, remove from KNOWN_UNBOUND: {', '.join(bound_now)}")
+    print("PASS: every canonical row is bound to its own definition; "
+          "no new unbound row")
     return 0
 
 
