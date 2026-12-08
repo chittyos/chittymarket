@@ -4,6 +4,47 @@ kind: hook
 canonical_capability_ref: chittycanon://capability/govern/block-chittyid-generation
 plugin: chittyos-governance
 runtimes: [claude-code]
+overlay:
+  title: Block ChittyID Generation
+  capability_group: govern
+  group_assignment_source: override
+  execution_class: "@chitty/workspace"
+  canonical_version: 1.0.0
+  ontology:
+    primary:
+    - A
+    secondary:
+    - P
+    - E
+    - T
+  authority:
+    requires_chittyid: false
+  execution:
+    default_surface: local
+    local_allowed: true
+    context_cost: low
+    mutation_risk: low
+  discovery:
+    indexable: true
+    session_index: hidden
+    ambient_by_intent: false
+    verbs:
+    - govern
+    - enforce
+    - validate
+    fallback_search: true
+  auth_flow:
+    mode: local-only
+    stores_credentials_in: n/a
+    fail_closed_if_unavailable: false
+  phase0_audit:
+    job_to_be_done: govern
+    environmental_footprint: filesystem-local
+    evidentiary_risk: none
+    advisory_disposition: local-only
+  visibility: recommended
+  legacy_category: ecosystem
+  access: read
 description: |
   Refuse any write that generates a ChittyID locally. Canon states the rule four
   times and nothing enforced it: the declarative hookify rule of this name was
