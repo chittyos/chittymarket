@@ -648,15 +648,15 @@ Compatibility follows the router rule used by `views/by-channel.json`: an absent
 | `codex` | 151 | 1 | connect |
 | `ch1tty` | 152 | 0 | — |
 | `openclaw` | 144 | 8 | legal/connect/local-lab |
-| `chatgpt` | 127 | 25 | govern/ship/local-lab/agent-runtime/connect/build |
-| `claude_ai` | 127 | 25 | govern/ship/local-lab/agent-runtime/connect/build |
+| `chatgpt` | 128 | 24 | ship/govern/local-lab/agent-runtime/connect/build |
+| `claude_ai` | 128 | 24 | ship/govern/local-lab/agent-runtime/connect/build |
 
 ## 7.4 By Context Cost
 
 | Cost | Count |
 |---|---:|
-| medium | 95 |
-| low | 45 |
+| medium | 94 |
+| low | 46 |
 | high | 12 |
 | Total | 152 |
 
@@ -666,8 +666,8 @@ Authority flags are non-exclusive — a capability may carry several (a `legal` 
 
 | Flag | Count |
 |---|---:|
-| requires_chittyid_only (default) | 115 |
-| requires_governance_authority | 17 |
+| requires_chittyid_only (default) | 116 |
+| requires_governance_authority | 16 |
 | requires_deploy_authority | 12 |
 | non_repudiation_required | 11 |
 | no_last_case_fallback | 6 |
