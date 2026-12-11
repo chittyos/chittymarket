@@ -69,11 +69,11 @@ Use when the user wants to read a Google Doc, create a new one, or change its co
 |------|-----------|-----|
 | `docs_get` | **document_id**, account | Full document structure and text |
 | `docs_create` | **title**, account | New empty document; returns its id |
-| `docs_batch_update` | **document_id**, **requests**, account | Docs API `batchUpdate` request array (for example `insertText`, `replaceAllText`, `deleteContentRange`) |
+| `docs_batch_update` | **document_id**, **requests**, required_revision_id, account | Docs API `batchUpdate` request array (for example `insertText`, `replaceAllText`, `deleteContentRange`) |
 
 The document id is the long URL segment between `/d/` and `/edit`. To find a doc by name, use the `google-drive` skill (`drive_list_files`). To read a doc as plain text, `drive_export_file` with `text/plain` also works. Not available here: sharing, comments, suggestions.
 
-For `docs_batch_update`, read the document first with `docs_get` so indexes are current. Indexes shift after each insert, so order requests from the end of the document backwards, or use `replaceAllText`.
+For `docs_batch_update`, read the document first with `docs_get` so indexes are current, and pass the `revisionId` it returned as `required_revision_id`. Google then rejects the update if the document changed after you read it, instead of applying your edit to text you have not seen; if that happens, read the document again before retrying. Edit the existing document: do not create a second document to hold a new version of one that exists. Indexes shift after each insert, so order requests from the end of the document backwards, or use `replaceAllText`.
 
 ## Choosing the account
 

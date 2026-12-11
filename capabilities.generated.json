@@ -11715,6 +11715,7 @@
           "list",
           "export",
           "upload",
+          "revise",
           "move"
         ],
         "fallback_search": true
@@ -11743,7 +11744,7 @@
       "deprecated_aliases": [],
       "visibility": "recommended",
       "provenance": {
-        "content_hash": "sha256:2e24da73c4267c9347a7ca4d5a755bce97376d356a4391f8c1c5156e32206f56",
+        "content_hash": "sha256:a29536284b5834da948ac48fca213cbf34e4b449960b685000648b5b2f166e77",
         "canonicalization": "json-sorted-compact",
         "hash_covers": "record-excluding-provenance",
         "schema_ref": "chittycanon://core/services/chittymarket#section-16",
@@ -11990,7 +11991,7 @@
     }
   ],
   "overlay_provenance": {
-    "aggregate_hash": "sha256:8b6c96e01fbd050debf5144fc9ac5c5623137ff10352ba72edbfb5649a5edd9a",
+    "aggregate_hash": "sha256:63fdb541a4b7fb95b91742183cc97312b5c0357941ec14768903476718e11cfb",
     "record_count": 152,
     "canonicalization": "json-sorted-compact",
     "hash_alg": "sha256",
