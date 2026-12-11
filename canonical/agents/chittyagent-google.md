@@ -104,9 +104,22 @@ PATCH requests only and cannot create or copy a file. `drive_upload_file` create
 file and refuses without `intent: "create_new_file"`. `docs_batch_update` accepts
 `required_revision_id` (Docs `writeControl`).
 
-Callers must not answer a refused revise by creating a new file. The behavioural
-rule for agents is in the `google-drive` skill (`canonical/skills/google-drive.md`);
-this definition does not restate it.
+The revise tools apply to files with stored bytes (PDF, DOCX, text). Native Google
+Docs, Sheets and Slides are refused: edit a Doc with `docs_batch_update` and
+`required_revision_id`, a Sheet with `sheets_update_values`; Slides has no editing
+tool here.
+
+Rules that hold whether or not the `google-drive` skill is installed:
+
+- Never answer a refused revise by creating a new file.
+- `expected_head_revision_id` is the revision the new content was written from. On
+  `CONFLICT`, read the newer revision and reconcile with the user; do not just pass
+  the newer id.
+- Run `drive_consolidate_revisions` without `confirm` first, show the plan, and apply
+  it only after an explicit yes. Its result never authorizes removing the copies.
+
+The full procedure is in the `google-drive` skill (`canonical/skills/google-drive.md`,
+plugin `chittyos-gws`).
 
 ## Account linking (two flows, not one)
 

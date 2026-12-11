@@ -33,13 +33,14 @@ A document has one Drive file. Its history lives in that file's revisions.
 
 - If the document already exists, save changes with `drive_revise_file` on its file ID. Do not upload it again under the same or a similar name ("v2", "final", "(1)", a date suffix). If you do not have the file ID, find it with `drive_list_files` and confirm the match with the user.
 - Use `drive_upload_file` only for a document that does not exist yet, and only after the user has said it is a new, separate document. Pass `intent: "create_new_file"`.
-- Before `drive_revise_file`, call `drive_list_revisions` and pass its `headRevisionId` as `expected_head_revision_id`.
+- Before `drive_revise_file`, call `drive_list_revisions` and note its `headRevisionId`. Base your edit on the content of that exact revision: read it with `drive_get_revision` (`include_content`) if you have not already. Pass that same id as `expected_head_revision_id`.
+- `expected_head_revision_id` must be the revision your new content was written from. Never swap in a newer head id to get past a `CONFLICT`: read the newer revision, reconcile it with your changes, and confirm with the user first.
 - If a revise is refused, report the refusal and stop. Never respond to a refusal by creating a new file instead. `CONFLICT` means someone changed the file after you read it: read it again and ask the user how to reconcile. `FILE_NOT_FOUND` means the ID is wrong or the chosen account cannot see the file: ask the user.
 - `already_applied` means the file already has exactly this content; nothing was written, and that is a success.
 - `revised_concurrent_write_detected` means another change landed at the same moment. Tell the user and show the listed revision ids. No version was lost.
 - Google Docs, Sheets and Slides cannot be revised this way (`NATIVE_DOCUMENT`). Edit a Doc with `docs_batch_update` and `required_revision_id`; edit a Sheet with `sheets_update_values`. They keep their own version history.
 - Content is limited to 5 MB per revision.
-- `drive_finalize_revision` only pins a version so Drive keeps it. Call it when the user says a version is final, signed or sent.
+- `drive_finalize_revision` only pins the file's current head so Drive keeps it. Call it when the user says a version is final, signed or sent. First check that the version the user means is the current head (`drive_list_revisions`). If they mean an older revision, stop and tell them: this tool cannot pin an older one, and pinning the head instead would mark the wrong version.
 
 ### Consolidating existing copies
 
