@@ -2,6 +2,8 @@
 name: property-management-defaults
 description: |
   Property Management Operating Constitution. Default method for residential rental operations, leasing, lead intake, screening, tenant communications, availability, HOA/condo requirements, maintenance, turnover, and property-management automation across ChatGPT, Claude, Codex, and ChittyOS agents. Invoke even for apparently simple inquiries, calendar edits, rate changes, repair follow-ups, and lease summaries. Govern HOW property work is performed: property identity before action, signed records over listings, verified occupancy, month-based terms and documented exceptions, prescreen-before-application, disclosed unit-specific charges, evidence-backed maintenance, receipt-based completion, tenant privacy, and approval-gated external actions. Carry no property, tenant, owner, or financial facts; delegate to specialist capabilities.
+kind: skill
+plugin: chittyos-core
 ---
 
 # Property Management Operating Defaults
