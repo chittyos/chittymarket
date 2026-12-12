@@ -1,8 +1,8 @@
 {
-  "canonical_sha": "c615247deae2e7d397cf615e25f65af03643c085",
+  "canonical_sha": "afb99897ebf26cb656e47c4ef741486da8631443",
   "dispatch": {
-    "canonical_sha": "c615247deae2e7d397cf615e25f65af03643c085",
-    "projected_at": "2026-11-28T03:39:21Z",
+    "canonical_sha": "afb99897ebf26cb656e47c4ef741486da8631443",
+    "projected_at": "2026-12-11T01:38:20Z",
     "status": "projected",
     "targets": {}
   },
