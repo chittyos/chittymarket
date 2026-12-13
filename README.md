@@ -91,6 +91,8 @@ Some IDs shown by `/market` are runtime artifacts (skills/agents/MCP entries), n
 | **Governance/Platform Agents** | `chittyagent-neon` |
 | **Proxy Agents** | `chittyagent-chatgpt`, `chittyagent-cloudflare`, `chittyagent-notion` |
 
+The agent set is the files in `canonical/agents/`, read at use time. This table is not a roster and is not updated when a definition is added.
+
 ## Skill Groupings
 
 | Group | Skills |
@@ -172,6 +174,7 @@ Current live-account evidence is recorded in [docs/audits/2026-11-01-marketplace
 /market profile <p>  # Switch to a profile
 /market sync         # Reconcile manifest with filesystem
 /market lint         # Check for conflicts
+/market standardize  # Cross-org packaging audit (remote chittyagent-market service; read-only)
 ```
 
 ## Scripts

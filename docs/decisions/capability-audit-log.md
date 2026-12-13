@@ -1112,3 +1112,95 @@ activation_gate: timestamp + custody policy in CHITTYOS/chittystorage/CHARTER.md
 evidentiary_risk: legal-grade
 logs:            docs/decisions/logs/dec_20261021_*.json (10, all pass validate_decision_log.py)
 ```
+
+## CAP-2026-11-06-stripe-billing — gateway
+
+The ch1tty `stripe` server (`@stripe/mcp`, readwrite, enabled) was enabled in the local stdio gateway with no manifest entry
+and no overlay record. It is now registered as `chittycanon://capability/connect/stripe` from
+`canonical/mcp/stripe.md` through `market-reconcile.py sync --name stripe`, restricted to
+`claude_code`. `stripe@claude-plugins-official` and the claude.ai Stripe connector are recorded
+as duplicates and are not projected: both authenticate by OAuth in the client and bypass
+ch1tty to ChittyConnect.
+
+Open: no credential route is declared for the server in `servers.json`. Verifying how the Stripe
+secret reaches the process is the migration item, owned by `chittyagent-connect`.
+
+```yaml
+decision_id:     CAP-2026-11-06-stripe-billing
+date:            2026-11-06
+canonical_id:    chittycanon://capability/connect/stripe
+decision:        gateway
+owner:           chittyagent-connect
+job_to_be_done:  operate
+duplicates:      [stripe@claude-plugins-official, claude.ai Stripe connector]
+evidentiary_risk: medium
+logs:            docs/decisions/logs/dec_20261106_stripe-billing-gateway.json
+```
+
+---
+
+decision_id:     CAP-2026-11-11-wake-up-sequence
+date:            2026-11-11
+capability_name: Wake-Up Sequence (session bootstrap; alias session-wake)
+canonical_id:    wake-up-sequence
+source_links:
+  - docs/decisions/logs/CAP-2026-11-11-wake-up-sequence.md (full audit, lineage, decision tree)
+  - https://connect.chitty.cc/api/v1/doctrine/seed (live 200; orchestrator directive)
+  - ChittyConnect GET /api/v1/identity/{chittyId}/policy-bundle[/check] (consumed by ~/.claude/hooks/fetch-policy-bundle.sh)
+  - ChittyConnect POST /api/v1/sessions/sync (consumed by ~/.claude/hooks/chittycontext-session-start.sh)
+  - agent.chitty.cc/orchestrator/api/v1/channels/{register,:id/sync} (CLAUDE.md, verified 2026-10-25)
+  - chittycanon://capability/govern/session-identity-card (partial overlap)
+current_state:   21 local SessionStart hooks on chittyserv-vm (9 user, 12 plugin); the original 2025-08-17 implementation (wake_up.sh, /wake, /project/wake) does not exist on disk, in canon, or in git history of chittyentity/ch1tty/chittymarket/chittyops
+decision:        merge
+job_to_be_done:  govern — resolve identity, registration, policy bundle, location, time, trust and intent in order; return only the context those checks license (tiered, <1 KB at tier 0)
+entity_mapping:  [P, A, L, E]
+environmental_footprint: network-service
+evidentiary_risk: medium
+rationale:       Matrix step 1 — every node already has an owner (ChittyAuth; orchestrator channels; ChittyConnect policy-bundle, doctrine seed, sessions/sync; Viewport; ChittyTrust; operating-defaults skills; ChittyConnect broker). The novelty is the composition and tiering, which belongs to the owner of most pieces, not a new root. Authority is a server-side node (trust + bundle hash), never a client flag; secrets never ride in the payload; every wake writes a telemetry row.
+duplicates_found: [fetch-policy-bundle.sh, chittycontext-session-start.sh, viewport-hydration.sh, team/card.sh, govern/session-identity-card (partial)]
+migration_required: yes
+migration_owner: chittyagent-connect (ChittyConnect); ChittyTrust for node 5
+next_action:     ChittyConnect CHARTER amendment + build spec for GET /api/v1/sessions/wake (decision tree, tier contract, refusal payloads); then collapse the 9 user hooks to one fetch. Blockers listed in the audit: ChittyTrust /v1/evaluate 500 (2026-09-18), mint_proof unverified (#826), route source not located in local chittyconnect checkout.
+review_date:     2026-12-11
+
+---
+
+## 2026-11-17 — Property Management Operating Defaults (draft capability)
+
+```yaml
+decision_id: PM-DEFAULTS-20261117
+date: 2026-11-17
+capability_name: property-management-defaults
+canonical_id: chittycanon://core/services/chittymarket#skills/property-management-defaults # proposed, not registered
+source_links:
+  - https://github.com/chittyos/chittymarket/blob/feat/property-management-operating-defaults/canonical/skills/property-management-defaults.md
+  - https://github.com/chittyos/chittymarket/blob/main/docs/capability-registry-audit-runbook.md
+current_state: canonical draft on feature branch; not observed in generated capability overlay or two marketplace manifests
+decision: hold
+job_to_be_done: govern
+entity_mapping: [P, L, T, E, A]
+environmental_footprint: context-only
+evidentiary_risk: medium
+rationale: >
+  Distinct domain operating method with specialist handoffs; no exact duplicate
+  found in searched GitHub canonical inventory or installed skill catalog.
+  Identity and plugin owner remain unconfirmed by live authoritative Registry.
+  Skill existence does not establish active installation, permitted projections,
+  or runtime behavior.
+duplicates_found: []
+migration_required: yes
+migration_owner: ChittyMarket / property-domain owner (assignment pending)
+next_action: >
+  Confirm authoritative registry identity and plugin owner; validate
+  allow/restrict projection policy and non-repudiation boundaries;
+  generate projections via existing ChittyMarket dispatch (not by
+  editing generated overlays); run scenario/negative tests; read-after
+  verify installed skills and runtime behavior before promotion.
+review_date: 2026-11-24
+```
+
+**Source checks:** `capabilities.generated.json`, `marketplace.json`, and `.claude-plugin/marketplace.json` on this branch do not contain `property-management-defaults`. The ChittyRegistry system-ID helper did not find it; this is not a comprehensive registry listing. Web access to `https://registry.chitty.cc/api/services`, `https://register.chitty.cc/health`, and `https://register.chittyfoundation.org` was inconclusive.
+
+**Governance gates:** PASS — one job, P/L/T/E/A mapping, single disposition, source links, proposed skill placement, explicit Finance/Legal/Development routing. HOLD — authoritative registry match, plugin ownership, allowed/restricted projection matrix, generated-manifest and content-hash reconciliation, validation tests, live runtime deployment receipt. No legal or financial writes authorized by this skill. No new backend/service/schema/tracker authorized.
+
+**Migration queue:** `document` existing canonical draft, then controlled skill projection after gate clearance. Risk: medium. Completion evidence: approved PR + dispatched-file hashes + verified install receipts, not a draft path alone.

@@ -161,6 +161,18 @@
       "category": "Integrations"
     },
     {
+      "name": "nb-dev",
+      "source": {
+        "source": "local",
+        "path": "./plugins/nb-dev"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Development"
+    },
+    {
       "name": "neon-mcp",
       "source": {
         "source": "local",
