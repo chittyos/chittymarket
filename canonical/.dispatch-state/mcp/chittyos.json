@@ -1,6 +1,28 @@
 {
-  "canonical_sha": "ee79a9c971428014ad9cede673c8d6ed86bdea53",
+  "canonical_sha": "6c0d70ab4bf60f71acb4a4138a4800ab92905288",
+  "dispatch": {
+    "canonical_sha": "6c0d70ab4bf60f71acb4a4138a4800ab92905288",
+    "projected_at": "2026-12-13T04:21:16Z",
+    "status": "projected",
+    "targets": {
+      "claude-code": "00562877a809aa1c1ccf2c29ca66c15684f53661"
+    }
+  },
   "targets": {
-    "claude-code": "ed6f47cb791a3d68f80de6820b380d9ed01de168"
+    "claude-code": "00562877a809aa1c1ccf2c29ca66c15684f53661"
+  },
+  "verification": {
+    "projection": {
+      "findings": [],
+      "method": "dispatch-audit",
+      "status": "pending",
+      "verified_at": null
+    },
+    "runtime": {
+      "method": null,
+      "status": "not_run",
+      "targets": {},
+      "verified_at": null
+    }
   }
 }
