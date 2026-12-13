@@ -250,7 +250,7 @@ second must be run before `git reset --hard origin/main` on a diverged local
 - Treat the conversation as the command surface. Do not make the user manually copy plans, findings, or status between agents and work trackers.
 - For implementation work that spans turns, agents, or systems, identify an existing canonical work item before creating one.
 - If no work item exists and tracker access is available, register the work once with a stable, project-agnostic work key derived from the repository/service and outcome. Reuse that key for every update to prevent duplicates.
-- Prefer GitHub as the source of truth for code scope, acceptance criteria, commits, tests, and pull requests. Use Linear or another planning tracker as a linked workflow projection for priority, ownership, phase, blockers, and status.
+- Native GitHub issues are the source of truth for work items, including code scope, acceptance criteria, commits, tests, and pull requests. Chitty Tasks (chittyagent-tasks) is the runtime task/claim loop.
 - Synchronize approved requirements, corrections, implementation results, links, and blockers through available integrations. Amend existing records rather than asking the user to ferry text between systems.
 - Preserve provenance: link the canonical issue, projected tracker item, branch, pull request, and relevant evidence in both directions when supported.
 - Do not create competing specifications in multiple systems. Put technical detail in the code tracker and summarize or link it from planning tools.

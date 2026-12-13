@@ -62,7 +62,7 @@
     {
       "name": "chittyos-core",
       "description": "Core ChittyOS ecosystem — session persistence, context checkpoints, cleanup, the gauntlet adversarial-verification workflow, and ecosystem agents for schema, registration, connection, integration, and canonical governance",
-      "version": "1.2.18",
+      "version": "1.2.19",
       "source": "./plugins/chittyos-core",
       "strict": false,
       "category": "ecosystem",
@@ -142,7 +142,7 @@
     {
       "name": "nb-dev",
       "description": "ChittyOS Development: engineering workflows, governance, MCP routing, recursive development and Manifest Forge publishing.",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "source": "./plugins/nb-dev",
       "strict": false,
       "category": "development",
