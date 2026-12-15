@@ -140,6 +140,26 @@ else
   fail "evidence-egress: state.json not referenced via CLAUDE_PLUGIN_ROOT in $(basename "$EG_CANON")"
 fi
 
+# #283: evidence-egress prose pointed at scripts that never shipped —
+# scripts/move.sh, scripts/cleanup.sh and assets/neon-source.sh do not
+# exist in the evidence-egress projection (and never existed in repo
+# history; the prose arrived with the skill in #21), and the "Old
+# reports cleaned after 30 days" claim had no cleaner behind it. Pin
+# the phantom references out of the canonical skill and its projections.
+# Scoped to evidence-egress files only: chitty-cleanup's own
+# scripts/cleanup.sh is real and is referenced by its own skill.
+for f in "$EG_CANON" \
+         "$ROOT/plugins/chittyos-legal/skills/evidence-egress/SKILL.md" \
+         "$ROOT/plugins/chittyos-legal/codex-skills/evidence-egress/SKILL.md"; do
+  [[ -f "$f" ]] || { fail "evidence-egress (#283): file not found: $f"; continue; }
+  hits="$(grep -nE 'scripts/(move|cleanup)\.sh|neon-source\.sh|cleaned after 30 days' "$f" || true)"
+  if [[ -n "$hits" ]]; then
+    fail "evidence-egress (#283): ${f#$ROOT/} still references a phantom script or the 30-day cleanup claim: $hits"
+  else
+    ok "evidence-egress (#283): no phantom script references in ${f#$ROOT/}"
+  fi
+done
+
 check_skill "market" \
   "$ROOT/canonical/skills/market.md" \
   "$ROOT/plugins/chittymarket-manager" \
