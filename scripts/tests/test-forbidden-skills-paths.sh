@@ -21,13 +21,20 @@
 #
 # Deliberately NOT pinned as forbidden:
 #   - market.md's source_links entry `local://~/.claude/skills/market`
-#     (frontmatter source link, the warn-only class left by #239), and
-#   - market.md Key File Paths `~/.claude/skills/<id>/SKILL.md`, which
-#     describes the managed local install layout that market.sh itself
-#     reads (SKILLS_DIR="$HOME/.claude/skills" in market.sh) for arbitrary
-#     artifact ids — not this skill's bundled script.
-#   The forbidden patterns below are therefore scoped to each skill's own
-#   name (…/skills/evidence-egress/ and …/skills/market/), never the
+#     (frontmatter source link, the warn-only class left by #239). The
+#     scan below drops `local://` source-link lines before matching, so
+#     this entry is out of the gate's scope by construction, and
+#   - market.md Key File Paths `~/.claude/skills/<id>/SKILL.md`, a
+#     description of the managed local install layout (with parallel
+#     generic lines for agents and hooks). market.sh operates on that
+#     layout via the paths it does read — MANIFEST, SETTINGS and
+#     BLOCKLIST under ~/.claude — not via SKILLS_DIR: market.sh defines
+#     SKILLS_DIR="$HOME/.claude/skills" (market.sh:36) but never uses it.
+#     The line names arbitrary artifact ids (<id>), not this skill's
+#     bundled script, so the per-skill-scoped patterns below (which
+#     require the skill's own name right after …/skills/) never match it.
+#   The forbidden patterns are therefore scoped to each skill's own
+#   name (…/skills/evidence-egress and …/skills/market), never the
 #   generic …/skills/ prefix.
 #
 # Why no existing gate caught it: check-source-freshness.sh resolves
@@ -38,13 +45,18 @@
 #
 # Checks (per skill):
 #   T1 TEXT. The canonical skill references none of its own bundled
-#      scripts/assets via a ~/.claude/skills/<name>/ path in any spelling
-#      (~, $HOME, ${HOME}), and does reference each via
-#      ${CLAUDE_PLUGIN_ROOT}/skills/<name>/...
+#      scripts/assets via a ~/.claude/skills/<name> path in any spelling
+#      (~, $HOME, ${HOME}), in any form: followed by /, by a non-name
+#      character, or by end-of-line (the bare directory form, e.g.
+#      `cd ~/.claude/skills/<name>`), or split across a backslash
+#      continuation. The scan therefore runs on a continuation-joined
+#      copy of the file (a backslash-newline is deleted, exactly as the
+#      shell reads it) with `local://` source-link lines dropped.
 #   T2 EXISTENCE. Each referenced script exists and is executable in the
 #      claude-code plugin projection.
 #   T3 PROJECTION. No file under the owning plugin references the
-#      forbidden ~/.claude/skills/<name>/ path in any spelling.
+#      forbidden ~/.claude/skills/<name> path — same joined scan, same
+#      spellings and forms as T1.
 set -euo pipefail
 ROOT="${FORBIDDEN_PATHS_TEST_ROOT:-$(cd "$(dirname "$0")/../.." && pwd)}"
 
@@ -52,19 +64,38 @@ FAILS=0
 ok()   { echo "ok   - $1"; }
 fail() { echo "FAIL - $1"; FAILS=$((FAILS + 1)); }
 
-# Forbidden-path patterns cover all spellings of the home directory:
-# ~/.claude/skills/, $HOME/.claude/skills/, ${HOME}/.claude/skills/ —
-# scoped per skill to its own bundled paths.
+# scan_forbidden <file> <skill>: print the logical lines of <file> that
+# reference the forbidden ~/.claude/skills/<skill> path. Lines are
+# continuation-joined first (trailing backslash deleted, next line
+# concatenated with no added separator — the shell's reading), and
+# `local://` source-link lines are dropped (warn-only class, see header).
+# The skill name must be followed by /, a character that cannot be part
+# of a skill name, or end-of-line, so the bare directory form counts but
+# a longer name that merely starts with the skill's (…/skills/market…)
+# does not.
+scan_forbidden() {
+  local file="$1" skill="$2"
+  local re="(~|\\\$HOME|\\\$\\{HOME\\})/\\.claude/skills/$skill(/|[^A-Za-z0-9_-]|\$)"
+  awk '
+    {
+      buf = buf $0
+      if (buf ~ /\\[[:space:]]*$/) { sub(/\\[[:space:]]*$/, "", buf); next }
+      print buf; buf = ""
+    }
+    END { if (buf != "") print buf }
+  ' "$file" | grep -v 'local://' | grep -E "$re" || true
+}
+
 check_skill() {
   local label="$1" canon="$2" plugin_dir="$3" skill="$4"; shift 4
-  local ref forbidden
-  forbidden="(~|\\\$HOME|\\\$\\{HOME\\})/\\.claude/skills/$skill/"
+  local ref hits f
 
   [[ -f "$canon" ]] || { fail "$label: canonical skill not found: $canon"; return; }
-  if grep -qE "$forbidden" "$canon"; then
-    fail "$label: $(basename "$canon") references a forbidden ~/.claude/skills/$skill/ path (any spelling)"
+  hits="$(scan_forbidden "$canon" "$skill")"
+  if [[ -n "$hits" ]]; then
+    fail "$label: $(basename "$canon") references a forbidden ~/.claude/skills/$skill path (any spelling or form): $hits"
   else
-    ok "$label: $(basename "$canon") has no ~/.claude/skills/$skill/ reference (any spelling)"
+    ok "$label: $(basename "$canon") has no ~/.claude/skills/$skill reference (any spelling or form)"
   fi
 
   local rel
@@ -82,10 +113,14 @@ check_skill() {
     fi
   done
 
-  if grep -rqE "$forbidden" "$plugin_dir/" 2>/dev/null; then
-    fail "$label: a $plugin_dir projection still references ~/.claude/skills/$skill/ (any spelling)"
+  hits=""
+  while IFS= read -r -d '' f; do
+    hits="$hits$(scan_forbidden "$f" "$skill")"
+  done < <(find "$plugin_dir" -type f -print0 2>/dev/null)
+  if [[ -n "$hits" ]]; then
+    fail "$label: a $plugin_dir projection still references ~/.claude/skills/$skill (any spelling or form): $hits"
   else
-    ok "$label: no projection references ~/.claude/skills/$skill/ (any spelling)"
+    ok "$label: no projection references ~/.claude/skills/$skill (any spelling or form)"
   fi
 }
 
