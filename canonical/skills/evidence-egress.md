@@ -114,19 +114,19 @@ Use this skill BEFORE moving, deleting, or reorganizing any directory containing
 
 ```bash
 # 1. Discover cases under a root
-~/.claude/skills/evidence-egress/scripts/discover.sh ~/Desktop/organized/Legal
+${CLAUDE_PLUGIN_ROOT}/skills/evidence-egress/scripts/discover.sh ~/Desktop/organized/Legal
 
 # 2. Audit one case (produces /tmp/egress-<case>-<run>.csv)
-~/.claude/skills/evidence-egress/scripts/audit.sh \
+${CLAUDE_PLUGIN_ROOT}/skills/evidence-egress/scripts/audit.sh \
   --root ~/Desktop/organized/Legal \
   --case <case_slug>
 
 # 3. Audit all discovered cases under a root
-~/.claude/skills/evidence-egress/scripts/audit.sh \
+${CLAUDE_PLUGIN_ROOT}/skills/evidence-egress/scripts/audit.sh \
   --root ~/Desktop/organized/Legal --all
 
 # 4. Show summary of last run
-~/.claude/skills/evidence-egress/scripts/report.sh --summary
+${CLAUDE_PLUGIN_ROOT}/skills/evidence-egress/scripts/report.sh --summary
 ```
 
 ## Dependencies
@@ -199,7 +199,7 @@ The `.bin` name is self-verifying — it is the digest's own prefix, so a correc
 
 ## State
 
-Run state at `~/.claude/skills/evidence-egress/assets/state.json`. Reports at `/tmp/egress-<case>-<run>.csv`. Old reports cleaned after 30 days.
+Run state at `${CLAUDE_PLUGIN_ROOT}/skills/evidence-egress/assets/state.json`. Reports at `/tmp/egress-<case>-<run>.csv`. Old reports cleaned after 30 days.
 
 ## Related
 

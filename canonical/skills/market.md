@@ -135,19 +135,19 @@ The single source of truth is: `~/.claude/marketplace.json`
 
 ## Shell Actuator
 
-A shell script at `~/.claude/skills/market/market.sh` handles every command except `standardize`, which is remote (see above). **Use this script for those operations** instead of manually reading/editing JSON files.
+A shell script at `${CLAUDE_PLUGIN_ROOT}/skills/market/market.sh` handles every command except `standardize`, which is remote (see above). **Use this script for those operations** instead of manually reading/editing JSON files.
 
 ```bash
-~/.claude/skills/market/market.sh list                    # List all
-~/.claude/skills/market/market.sh list --type=skill       # Filter by type
-~/.claude/skills/market/market.sh list --category=code    # Filter by category
-~/.claude/skills/market/market.sh list --enabled          # Only enabled
-~/.claude/skills/market/market.sh list --disabled         # Only disabled
-~/.claude/skills/market/market.sh enable <id>             # Enable artifact
-~/.claude/skills/market/market.sh disable <id>            # Disable artifact
-~/.claude/skills/market/market.sh info <id>               # Show details + provenance
-~/.claude/skills/market/market.sh verify [<id>|--all]     # Verify content_hash provenance
-~/.claude/skills/market/market.sh sync                    # Reconcile with filesystem
+${CLAUDE_PLUGIN_ROOT}/skills/market/market.sh list                    # List all
+${CLAUDE_PLUGIN_ROOT}/skills/market/market.sh list --type=skill       # Filter by type
+${CLAUDE_PLUGIN_ROOT}/skills/market/market.sh list --category=code    # Filter by category
+${CLAUDE_PLUGIN_ROOT}/skills/market/market.sh list --enabled          # Only enabled
+${CLAUDE_PLUGIN_ROOT}/skills/market/market.sh list --disabled         # Only disabled
+${CLAUDE_PLUGIN_ROOT}/skills/market/market.sh enable <id>             # Enable artifact
+${CLAUDE_PLUGIN_ROOT}/skills/market/market.sh disable <id>            # Disable artifact
+${CLAUDE_PLUGIN_ROOT}/skills/market/market.sh info <id>               # Show details + provenance
+${CLAUDE_PLUGIN_ROOT}/skills/market/market.sh verify [<id>|--all]     # Verify content_hash provenance
+${CLAUDE_PLUGIN_ROOT}/skills/market/market.sh sync                    # Reconcile with filesystem
 ```
 
 When this skill is triggered, run the appropriate `market.sh` command via Bash. Display the output to the user. `/market standardize` is the exception: call the remote tools, never `market.sh`. For `/market mode`, fall back to the manual instructions below since `market.sh` doesn't implement mode switching yet.

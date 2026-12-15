@@ -71,6 +71,12 @@ jobs:
       - name: autobot preflight path regression tests (#239)
         run: bash scripts/tests/test-autobot-preflight-path.sh
 
+      # #281: evidence-egress and market canonical skills must reference
+      # their bundled scripts via ${CLAUDE_PLUGIN_ROOT}, never a forbidden
+      # ~/.claude/skills/<name> install path (any spelling).
+      - name: forbidden skills-path regression tests (#281)
+        run: bash scripts/tests/test-forbidden-skills-paths.sh
+
       # 1. Plugin lint: every plugin has a valid .claude-plugin/plugin.json,
       #    dependencies resolve, hook configs parse, profiles.json validates.
       - name: scripts/lint-plugins.sh
