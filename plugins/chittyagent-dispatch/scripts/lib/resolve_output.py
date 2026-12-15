@@ -26,11 +26,17 @@ _MAP = {
     ("claude-code", "workflow"):    ("plugins/{plugin}/workflows/{name}.js",         "claude-code-workflow.sh"),
     ("codex", "agent"):             ("plugins/{plugin}/codex-skills/{name}/SKILL.md", "codex-skill.sh"),
     ("codex", "skill"):             ("plugins/{plugin}/codex-skills/{name}/SKILL.md", "codex-skill.sh"),
+    ("skills-sh", "skill"):         ("skills/{name}/SKILL.md",                       "codex-skill.sh"),
     ("openclaw", "agent"):          ("plugins/{plugin}/openclaw-agents/{name}.yaml", "openclaw-agent.sh"),
+    ("anthropic-managed", "agent"): ("plugins/{plugin}/anthropic-managed/{name}.json", "anthropic-managed-agent.sh"),
     ("openclaw", "skill"):          ("plugins/{plugin}/openclaw-skills/{name}/SKILL.md", "claude-code-agent.sh"),
     ("universal", "skill"):         ("plugins/{plugin}/universal-skills/{name}/SKILL.md", "claude-code-agent.sh"),
     ("claude-skills", "tool"):      ("plugins/{plugin}/claude-skills/{name}.json",   "claude-skills.sh"),
     ("chatgpt-apps", "tool"):       ("plugins/{plugin}/chatgpt-apps/{name}.json",    "chatgpt-apps.sh"),
+    ("cf-portal", "mcp-portal-server"): ("plugins/{plugin}/cf-portal/servers/{name}.json", "cf-portal.sh"),
+    ("cf-portal", "mcp-portal"):    ("plugins/{plugin}/cf-portal/portals/{name}.json", "cf-portal.sh"),
+    ("nomad", "job"):               ("plugins/{plugin}/nomad-jobs/{name}.nomad.json", "nomad-job.sh"),
+    ("xai-grok-bot", "agent"):      ("plugins/{plugin}/xai-grok-bot/{name}.json", "xai-grok-bot.sh"),
 }
 
 KNOWN_RUNTIMES = sorted({rt for rt, _ in _MAP})

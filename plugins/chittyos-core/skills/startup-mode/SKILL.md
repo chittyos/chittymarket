@@ -110,13 +110,100 @@ database is exact rather than stale, and detection latency improves. Work in fli
 `chittyops#121` (measurement), `chittyops#122` (the queue rework — retarget onto
 `chittyagents/comptroller/src/engine.ts`; the two copies differ by ~164 lines, a port not a
 cherry-pick), `chittyops#125` (removes the service's crons), `chittyverify#60`,
-`chittystorage#84`. **Verify each state live before citing it** — as of 2026-09-21 none had
-merged.
+`chittystorage#84`. Status, re-measured 2026-10-25 via the Neon API (project
+`restless-grass-40598426`):
+
+- Endpoint `ep-green-water-ael1lksw` has been active continuously since 2026-10-14T18:31Z;
+  `active_time_seconds` is 2,139,944 of ~2,145,000 elapsed in the 2026-10 period (99.75%),
+  ~210 CU-hours.
+- `chittystorage#84` (merged 2026-10-13), `chittyverify#60` (merged 2026-10-19) and
+  `chittyops#125` (merged 2026-10-21) produced no measurable saving — as this section
+  predicts while any `*/5` poller remains.
+- `chittyops#125` never deployed: the legacy `comptroller` worker has no Workers Builds
+  trigger, so its `*/5` schedule stayed live until removed via the API on 2026-10-25.
+- The cutover target `chittyagent-comptroller` (chittyentity `chittyagents/comptroller`,
+  production env) also runs `*/5 * * * *`; `pg_stat_activity` shows
+  `comptroller_writer`/`comptroller_reader` connecting every 5 minutes
+  (`refresh_cost_ledger_daily`, `service_budgets`). The queue rework is being ported there
+  (`chittyops#122`'s design); `chittyops#122` itself targets the retired worker.
+- Lesson: a merged cron removal is not a removed cron — verify live schedules
+  (`GET /workers/scripts/{name}/schedules`) and check the worker has a build trigger.
 
 **`chittyentity#585` is not this fix.** The idle-gate PR is open, not a draft, untouched
 since 2026-08-09 — and it gates `chittyagent-tasks`, which is *not* one of the three
 decisive pollers. Merging it does not move ChittyOS-Core. It is still the reference
 implementation of the idle-gate pattern; it is not a discharge of lever 2.
+
+**Re-measured 2026-11-11 — the poller table above is superseded by measurement, and this
+block was corrected the same day by a separated adversarial review (chittymarket #242 → follow-up).**
+Sources: Neon branch consumption (`compute_unit_seconds`, `br-long-shadow-aeaibeza`) and the
+project operations log via the Neon MCP; live schedules and **deployed-version** bindings via
+the CF API; an empirical bisection with Core idle before each probe; repo reads.
+
+- **Method trap:** `GET /workers/scripts/{name}/settings` under-reports bindings for some
+  workers (it returned only two secrets for `chittyagent-comptroller`). Read the deployed
+  version instead: `GET …/deployments` → `…/versions/{id}` → `resources.bindings`. Any
+  "Core-bound worker" list built from `/settings` is incomplete, and workers reaching Core
+  through a `NEON_DATABASE_URL` secret (chittyregister, chittystorage, chittydiscovery, …)
+  are not enumerable from bindings at all.
+- **`chittyagent-comptroller`** is deployed (version `8337348d`) with both Core Hyperdrive
+  bindings, its `/health` runs `pingRead` against Core (verified: a probe at 16:34:04Z woke the
+  compute), and its `*/5` cron is **idle-gated** (chittyentity #833, #835) so it no longer wakes
+  Core on each tick — the measured compute idles ~54 min/hour. It is no longer the decisive
+  driver, but it is still a Core hop whenever something probes its `/health`.
+- **`chittystorage`'s `*/2`** is live and connects through a KV idle gate with a 6-hour backoff
+  (`src/index.ts:1162-1175`, `embed-gate.ts`, #92): it opens `NEON_DATABASE_URL` whenever the
+  gate is open, so at least every ~6 h. Not a floor-pinner; not free either.
+- **The 11-day hold, 2026-10-31T21:22Z → 2026-11-11T10:55Z (≈66 CU-h, ≈$7.00 at $0.106/CU-h):**
+  the `chittyagent-mcp-builder` self-heal sweep (`SelfHealer.sweep()`), run from **both** a DO
+  alarm every 5 min (`McpBuilderAgent.alarm()`) and a visible `*/15` cron, both gated on KV
+  `BUILDER_CACHE self_heal:state`. The sweep probes 36 bucket-A services and, for each, calls
+  the gatekeeper compliance check. Two Core hops are confirmed: (1) **chittyregister
+  `/api/v1/compliance/{name}`** runs ≥3 `neon(NEON_DATABASE_URL)` queries
+  (`chittyregister-worker.js:723`, `src/lib/database.js:46,304-327`) — bisection: registry-only
+  probe left Core idle; compliance-only probe at 16:27:56Z → `start_compute` 16:27:58Z;
+  (2) **`comptroller` is in bucket A**, so the sweep hits its `/health` → `pingRead`. Start of the
+  hold matches the mcp-builder deploy at 21:11Z (CF deployments API; no matching git commit was
+  found on main). End matches the parallel session writing
+  `self_heal:state={enabled:false, mode:"neon cost sweep 2026-11-11"}` at 10:44Z →
+  `suspend_compute` 10:55Z. The key's value before that write is not recorded, so whether the
+  alarm or only the cron was running is unknown — either way the sweep was the waker. While
+  `self_heal` is off there is no bucket-A health watch; that is an operator trade-off. The
+  `/health` handlers of the Hyperdrive-bound workers (chittyschema, chittyfinance,
+  chittyevidence-db, chittyresolution, chittycounsel, chittyrouter) are static and were never
+  the hop.
+- **Residual: hourly wake at `:00:46`, ~6 min each** (Oct 26–31 and after 10:55Z on Nov 11):
+  ≈0.6 CU-h/day from the hourly pattern alone; the measured Oct 26–31 days ran 3.2–4.2k CU-s
+  (≈0.9–1.2 CU-h/day) including off-hour wakes (e.g. 13:21Z, 14:08Z on Nov 11, unattributed —
+  chittystorage's gate is one candidate). Candidates with `0 * * * *` and a Core path:
+  `chittyschema` (drift check connects through `env[db.envVar]` = `CHITTYOS_CORE_DB_URL` over
+  neon-http, `lib/drift-check.ts:256,147`, and iterates every manifested database —
+  `database-config.json` lists 15 `*_DB_URL` entries, so one cron can wake up to 15 computes
+  hourly: a fleet-wide line item) and `chittyconnect` (`src/index.js:2492`, `runDueRotations` +
+  chittychronicle POST; both listed as Core services). `chittyevidence-db` is cleared: its
+  `CHITTYOS_CORE_DB` is declared and used only in tests. `chittyevidence-db-fact-gate` (also
+  `0 * * * *`) is unread. Probable waker: chittyschema; unconfirmed.
+- Audit DO alarms and KV-gated loops, not only schedules; a loop behind a kill-switch key is
+  on or off by KV state, which no config read will show. `pg_stat_activity` /
+  `pg_stat_statements` reset on every suspend and branch log telemetry is not enabled, so
+  connection history is recoverable only from the operations log and consumption series —
+  or by bisection with the compute idle.
+
+**Outcome, same day (2026-11-11, measured):**
+
+- chittyentity #949 (`d321e689`, comptroller `/health` shallow by default, `?deep=1` pings) and
+  #950 (`232e47e5`, gatekeeper compliance cached 6 h, forced reads and register attempts
+  rate-limited to once per 6 h per service, never register from a cached verdict) deployed via
+  Workers Builds at 17:18Z. `self_heal:state` re-enabled 17:22:52Z.
+- 17:30 sweep: `compliance_source` fresh×37 (cold fill; one Core wake, suspend 17:41). 17:45 and
+  18:00 sweeps: cached×37, zero Core calls from the sweep. Core back to the hourly waker only;
+  awake windows 5.5–11 min. One extra touch inside some post-deploy windows is unattributed.
+- Per-tick `compliance_source` in KV `self_heal:last_sweep` is the live re-measure for this
+  hop: `fresh` > 0 on a routine tick means something is bypassing the cache.
+- Still open: the hourly `0 * * * *` waker (chittyschema drift check across up to 15 DBs, or
+  chittyconnect rotations) — bisect with the compute idle, as above; 31/37 bucket-A
+  auto-register POSTs fail on every sweep (chittyregister side, error discarded);
+  consumption-series re-measure due 2026-11-13.
 
 Apply to any new timer or long-lived loop that touches a database:
 
@@ -197,6 +284,31 @@ Private repos mean **Actions minutes are metered** — recurring spend, in scope
   disable the gate and then borrow its authority.
 - Check the schedule comment against the schedule. A cron documented at one cadence and
   running at another has shipped in this fleet; cite the file:line when you find one.
+- **Budgets hard-stop; they do not bill.** Measured 2026-11-11 via the billing usage API:
+  every ChittyOS org (chittyos, chittyapps, chittyfoundation, chittycorp, chicagoapps) is on
+  the Free plan, and each has an Actions budget with `prevent_further_usage: true` — $10 on
+  chittyos, $0 on chittyapps. An exhausted allowance therefore stops hosted jobs, gates
+  included, rather than spending. Month to date: chittyos 2,992 Actions Linux minutes, 2,358
+  on private repos (chittyconnect 961, chittycan 592, chittyops 155), net $0; chittyapps 366
+  (chittyfinance 288), net $0. The allowance boundary did not reconcile with 2,000 min on a
+  calendar month — do not write "exceeded" without re-measuring.
+- **The metered-CI lever is the existing Nomad runner pool**, `chittyserv/nomad/gha-runner.nomad.hcl`
+  (chittyserv#63): JIT single-job runners, no Docker socket, per-org pools (chicagoapps,
+  chittyos, chittyfoundation; no chittyapps pool). Opt a repo in with
+  `runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}` and set the org/repo variable, so an
+  outage is a variable flip back to hosted (#82: the chittyos pool sat at zero runners for
+  four days with jobs queued forever). A workflow that needs `services:` or Docker cannot
+  move. **Never set `CI_RUNNER` on a public repo:** the chittyos Default runner group has
+  `allows_public_repositories=false`, so the job queues forever beside idle runners (chittymarket#245,
+  7 minutes, 2026-11-11) — and public repos have unlimited free hosted minutes anyway. Private repos
+  only (chittyconnect, chittyentity, chittyevidence-db as of 2026-11-11). Idle JIT runners cost nothing on GitHub, so demand-scaling the pool buys fleet RAM,
+  not dollars — declined 2026-11-11. A new chittyapps pool was priced and declined the same
+  day: chittyfinance is inside its allowance and the saving is nil.
+- **Since 2026-11-07 no check is enforced on these repos.** Rulesets, branch protection
+  and code scanning return 403 "Upgrade to GitHub Pro/Team" on private Free-plan repos;
+  CodeQL cannot upload and was removed from chittyfinance (#242). Precondition 2 of
+  `nb-development-defaults` now rests entirely on reading the rollup yourself before
+  `gh pr merge --squash`; `--auto` has nothing to arm against.
 
 ## Spend ceiling
 

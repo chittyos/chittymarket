@@ -109,8 +109,8 @@ overlay:
     - codex
   source_links:
     - https://github.com/furnished-condos/ChittyPro-Compile/pull/2
-    - https://github.com/furnished-condos/ChittyPro-Compile/tree/feat/lease-field-model
-    - https://github.com/furnished-condos/ChittyPro-Compile/tree/feat/il-chicago-lease-attachment-registry
+    - https://github.com/furnished-condos/ChittyPro-Compile/tree/main
+    - https://github.com/furnished-condos/ChittyPro-Compile/tree/main
     - local://plugins/furnished-condos/skills/fc-lease-compile
 ---
 

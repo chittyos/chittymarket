@@ -80,6 +80,36 @@ are the actually-callable set. Unlike the worker `CLAUDE.md`,
 that gap is real and worth a companion fix to PR #709's, but it is
 worker-side, not something this definition can close.
 
+## Drive revisions (added 2026-12-11, chittyentity#722)
+
+The inventory above predates this section; the worker's own `CLAUDE.md` and
+`tests/tool-naming.test.ts` are the current tool list.
+
+A document that already exists is revised on its own Drive file ID. Five tools in
+`src/drive-revisions.ts` (logic in `src/drive-revisions-logic.ts`) carry this:
+`drive_list_revisions`, `drive_get_revision`, `drive_revise_file`,
+`drive_finalize_revision`, `drive_consolidate_revisions`. They issue Drive GET and
+PATCH requests only and cannot create or copy a file. `drive_upload_file` creates a
+file and refuses without `intent: "create_new_file"`. `docs_batch_update` accepts
+`required_revision_id` (Docs `writeControl`).
+
+The revise tools apply to files with stored bytes (PDF, DOCX, text). Native Google
+Docs, Sheets and Slides are refused: edit a Doc with `docs_batch_update` and
+`required_revision_id`, a Sheet with `sheets_update_values`; Slides has no editing
+tool here.
+
+Rules that hold whether or not the `google-drive` skill is installed:
+
+- Never answer a refused revise by creating a new file.
+- `expected_head_revision_id` is the revision the new content was written from. On
+  `CONFLICT`, read the newer revision and reconcile with the user; do not just pass
+  the newer id.
+- Run `drive_consolidate_revisions` without `confirm` first, show the plan, and apply
+  it only after an explicit yes. Its result never authorizes removing the copies.
+
+The full procedure is in the `google-drive` skill (`canonical/skills/google-drive.md`,
+plugin `chittyos-gws`).
+
 ## Account linking (two flows, not one)
 
 There are two distinct account-scoped flows, easy to conflate:
