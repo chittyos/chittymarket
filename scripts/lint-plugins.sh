@@ -280,10 +280,13 @@ for name, paths in seen.items():
         print(name + ': ' + ' '.join(paths))
 ")
 if [ -n "$collisions" ]; then
-  echo "$collisions" | while IFS= read -r line; do
+  # Process substitution, NOT a pipeline (#277): a `... | while` loop runs in
+  # a subshell, so the ERRORS increments never reached this shell — a
+  # collision printed ERROR, then "All clear", and the script exited 0.
+  while IFS= read -r line; do
     red "  ERROR: canonical name collision: $line"
     ERRORS=$((ERRORS + 1))
-  done
+  done < <(printf '%s\n' "$collisions")
 fi
 echo ""
 
