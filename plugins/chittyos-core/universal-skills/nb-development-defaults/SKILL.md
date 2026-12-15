@@ -39,6 +39,9 @@ Approval gates that survive regardless: deployment, credential custody, destruct
 actions, external communications, spend, and irreversible operations. Those are
 genuine human decisions; diff approval is not.
 
+*Session-end behaviour for this posture is governed by *Execution Is the End
+of the Process*, below — read both together.*
+
 - Treat implementation-oriented requests as `execute now`, not `discuss first` —
   **when the three conditions above hold**. If they do not, propose first.
 - Inspect the real codebase, logs, config, and runtime state before proposing conclusions.
@@ -194,6 +197,9 @@ second must be run before `git reset --hard origin/main` on a diverged local
 - On handoff, dispatch the canonical work reference rather than a copied narrative. Subsequent agents must read the current record, perform the work, and write results back to the same work chain.
 
 ## Separated Adversarial Review (BINDING — one human, many AI)
+
+*Governing documents (policy, taxonomy/ontology, system design) also require
+*Dual Review* — adversarial plus neurodivergent — below. Read both together.*
 
 There is one human operator; human diff-review does not scale and must never be the quality gate. Quality comes from **separation of concerns between AI**, not from the human.
 
@@ -481,6 +487,9 @@ A grep that finds nothing is evidence about your search, not about the ecosystem
 
 ## Credentials & Secrets (highest-consequence — see `references/secrets.md`)
 
+*Brokered identity, ChittySecrets access, and Quan's binding rule are in
+*Brokered Identity and Secrets Access*, below — read both together.*
+
 - **The operator has ZERO credential access — a hard organizational constraint.** Never ask the user to retrieve, paste, rotate, or relay a secret. **No credential value may appear in chat — ever** (not from the user, tool output, or "examples").
 - **Credentials are never your job — delegate first.** For any credential/secret/token/binding/OAuth intent, your first move is `chittyconnect-concierge` (`/chico`), BEFORE any secret CLI or grep. Never resolve/inject/present a value yourself — a bound service or the broker holds the binding and makes the call; you supply only the payload. (1Password/`op` is RETIRED — see `references/secrets.md`.)
 - **Never grep-and-destroy a credential** (item-ID references make name-greps unsound). **Fail closed** with canonical `POLICY_BLOCKED_*` codes when the broker is unavailable — never fall back to chat.
@@ -500,6 +509,9 @@ A grep that finds nothing is evidence about your search, not about the ecosystem
 - Posture is governed by Consciousness Coordinates `{TY, VY, RY, tau}` and the lane model (default `implementation`); high-RY/operations lane is required and gated for secrets/deploy/destructive actions.
 
 ## MCP Hierarchy — ch1tty is the umbrella
+
+*Channel connectors/adapters/actors sit under this hierarchy; see
+*Connectors, Adapters, and Actors*, below.*
 
 **Ch1tty is the top of the MCP tree, not a peer that gets bypassed.** Model it like Cloudflare's MCP surface — `mcp.cloudflare.com/mcp` is the umbrella, and workers-bindings / browser-rendering / autorag / observability / ai-gateway all sit underneath. The same shape applies here:
 
@@ -615,18 +627,31 @@ Ratification (merge of a governing document) waits for both verdicts and
 for their findings to be addressed. A code change follows *Separated
 Adversarial Review* alone; a governing document follows this section too.
 
+- **Scope tie-break:** if a diff touches a canonical policy, skill,
+  taxonomy, or design document, this section applies — mixed PRs follow
+  the stricter path. This section applies to its own ratification.
+- **Verdicts are tracked state, not conversation:** both reviewers record
+  `VERDICT: PASS` / `VERDICT: BLOCK` on the PR; ratification requires
+  two PASSes.
+- A distinct agent session/model from the author's counts as a
+  "reviewer other than the author" for both reviews.
+
 ## Execution Is the End of the Process (BINDING, 2026-12-14)
 
+- **Approval and review gates outrank checkpoint launch.** An open PR
+  with the blocker record below filed in its GitHub issue *is* a
+  checkpoint launch, not a parked draft — never merge unreviewed or
+  close good work to satisfy this section.
 - Every plan budgets close-out, implementation, and launch as planned phases.
   A session ends at a **checkpoint launch**, never parked in draft, local-only
   code, unmerged PRs, or unacted-upon documents.
 - Draft / local / unmerged is a transit state only, carrying a named next
   action and an owner — otherwise it is executed or closed.
-- Open-ended processes launch at policy checkpoints in increments instead of
+- Open-ended processes launch at checkpoints in increments instead of
   accumulating unlaunched work.
-- If something genuinely cannot launch, record before the session ends: the
-  blocker, the exact unblocking action, and whose decision it needs, where
-  the work lives.
+- If something genuinely cannot launch, record before the session ends, in
+  its GitHub issue (see *Work Registration*): the blocker, the exact
+  unblocking action, and whose decision it needs.
 
 ## Single Owner, One-Way Truth Flow (BINDING, 2026-12-10/15)
 
@@ -650,8 +675,13 @@ Adversarial Review* alone; a governing document follows this section too.
   Machine callers use **service bindings**, not public hostnames + bearer
   tokens. MCP at the Cloudflare Access edge is **human-only**.
 - **ChittySecrets access = identity + authority + approvals + context**
-  (TVR tau). D1-D8 ratified 2026-12-15 — do not re-ask. Projection is
-  **fail-closed until measured**. Workers/agents never hold secrets;
+  (TVR tau). D1-D8 ratified 2026-12-15 — do not re-ask; their text lives
+  in the ChittySecrets activation record (operator's goal workspace,
+  `HARDENED_PATH.md`), not in this document. Projection is **fail-closed
+  until measured**: the measurement is a consumer service receiving an
+  injected secret end-to-end, and its result is recorded in that
+  service's GitHub issue — until that record exists, the condition has
+  not lifted. Workers/agents never hold secrets;
   ChittySecrets seals, rotates, and injects into assigned slots at runtime.
 - **Quan is not an entity and holds no ChittyID** — a projection surface,
   unbound. Binding rule: mint a **new dedicated principal** (never reuse
@@ -659,7 +689,7 @@ Adversarial Review* alone; a governing document follows this section too.
 - 1Password remains RETIRED. A one-time, per-use exception granted by the
   operator for a named task does not reinstate it as a lane or authority.
 
-## Connectors, Adapters, and Actors (BINDING)
+## Connectors, Adapters, and Actors (BINDING, 2026-12-15)
 
 Use the lowest-power safe projection (ChittyMarket AGENTS.md). Do not create
 an MCP server because a skill exists, or an agent because a tool has steps.
@@ -677,17 +707,18 @@ an MCP server because a skill exists, or an agent because a tool has steps.
   auth is a connector decision recorded in its CHARTER, never improvised.
 - **Agent (`chittyagents/`):** the only layer that may hold policy —
   classification, duplicate detection, routing, approval gates.
-  **Push-to-Queue [proposed — operator decision 2026-12-14, not yet shipped
-  in-tree]:** the agent judges incoming items and auto-approves *internal
+  **Push-to-Queue — PROPOSED, do not implement until a shipped spec
+  lands** (operator decision 2026-12-14, not yet shipped in-tree): the
+  agent would judge incoming items and auto-approve *internal
   triage/queueing only* unless Duplicate or confidence < 0.80, urgency =
   classification, daily sweep, backlog is mined, never killed. It never
   auto-approves an external communication, send, or any other surviving
   approval gate in *Default Posture*.
 
-**Channel envelope [proposed — not a shipped schema]:** `channel,
+**Channel envelope — PROPOSED, not a shipped schema:** `channel,
 platform_thread_id, originator (ChittyID/principal), counterparty,
 direction, timestamp, provenance/evidence link, approval_state`. Until
-it ships as code in a kit, no skill or Actor may claim it exists. Durable
+it ships as code in a kit, no skill or Actor may claim it is shipped. Durable
 state goes in the existing `agent-data` primitives (agent-tasks,
 agent-interactions, ledger-write) via `agent-core`/`agent-cf` kits —
 no new store per channel.
@@ -696,13 +727,15 @@ Channel grouping — one connector per credential boundary, not per surface:
 
 | Boundary | Surfaces | Route |
 |---|---|---|
-| Meta Page/IG | Messenger, Instagram DMs | One Graph connector (Page token: `pages_messaging` / `instagram_manage_messages`); two adapters. Threads DMs are **excluded**: the Threads API has no messaging endpoint — in-app only, no adapter until an API ships |
+| Meta Page/IG | Messenger, Instagram DMs | One Graph connector (Page token: `pages_messaging` / `instagram_manage_messages`); two adapters |
+| Threads DMs | — | **Excluded — do not build:** the Threads API has no messaging endpoint; in-app only, no adapter until an API ships |
 | WhatsApp Business | WhatsApp Business | **Separate** connector: WhatsApp Cloud API has its own credential boundary (system-user token + phone-number ID + WABA, separate webhook) |
-| Personal accounts | Messenger personal, WhatsApp personal | Separate connectors per auth model — Messenger web: cookie/session; WhatsApp personal: QR-paired linked-device session (not cookies). In-platform sends only, verified in-thread |
+| Messenger personal | Messenger personal account | Cookie/session connector; in-platform sends only, verified in-thread |
+| WhatsApp personal | WhatsApp personal account | QR-paired linked-device session connector (not cookies); in-platform sends only, verified in-thread |
 | Apple | iMessage | Local-only execution on a signed-in Mac host; never pinned to the operator's personal, sleeping machine as standing infra |
 | Telephony | SMS, MMS | One telephony connector per provider/number set (e.g. Quo for business lines); MMS is a media variant of the same adapter, not a new connector |
 | AI peers | Claude, ChatGPT, Grok | **Peer adapters, not messaging connectors:** API where available, otherwise a governed browser session via chittyclaw. Send the verbatim record, not a summary; scope to the correct project/workspace. An unverified peer (e.g. Grokbot, access unproven) is read-only/untrusted until its identity and access are verified |
-| Quan | All of the above | Not a connector. A projection surface bound to its dedicated principal; sends identify the originator per brokered-identity rule and never impersonate the operator |
+| Quan | All of the above | Not a connector. A projection surface, to be bound to a new dedicated principal (not yet bound); sends identify the originator per brokered-identity rule and never impersonate the operator |
 
 Send discipline for every channel: external communications keep their
 approval gate; a draft shown to the operator is shown **verbatim** and held
