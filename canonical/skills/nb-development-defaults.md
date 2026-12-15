@@ -707,23 +707,26 @@ Adversarial Review* alone; a governing document follows this section too.
 
 ## Execution Is the End of the Process (BINDING, 2026-12-14)
 
-- **Approval and review gates outrank checkpoint launch.** Open, gated
-  work with a blocker record filed in its GitHub issue *is* a checkpoint
+- **Approval and review gates outrank checkpoint launch.** An open PR
+  with a blocker record filed in its GitHub issue *is* a checkpoint
   launch, not a parked draft — never merge unreviewed or close good work
-  to satisfy this section. A blocker record, filed before the session
-  ends, states: the blocker, the exact unblocking action, and whose
-  decision it needs (see *Work Registration*).
+  to satisfy this section.
 - Every plan budgets close-out, implementation, and launch as planned phases.
   A session ends at a **checkpoint launch**, never parked in draft, local-only
-  code, unmerged PRs, or unacted-upon documents — **except** open, gated
-  work with a blocker record filed in its GitHub issue, which is a
-  checkpoint launch, not a parked draft.
+  code, unmerged PRs, or unacted-upon documents — **except** an open PR
+  with a blocker record filed in its GitHub issue, which is a checkpoint
+  launch, not a parked draft.
 - Draft / local / unmerged is a transit state only, carrying a named next
-  action and an owner — otherwise it is executed or closed, **except**
-  open, gated work with a blocker record filed in its GitHub issue,
-  which stays open.
+  action and an owner — otherwise it is executed or closed. **Separate
+  protection, with no record required:** closing never applies to good
+  work blocked on a review or approval gate, whether or not a blocker
+  record has been filed.
 - Open-ended processes launch at checkpoints in increments instead of
   accumulating unlaunched work.
+- If something genuinely cannot launch, record before the session ends,
+  in its GitHub issue (see *Work Registration*): the blocker, the exact
+  unblocking action, and whose decision it needs. This duty is general —
+  it covers blocked work of every kind, not only gated work.
 
 ## Single Owner, One-Way Truth Flow (BINDING, 2026-12-10/15)
 
