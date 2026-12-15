@@ -665,6 +665,92 @@ repository has an explicitly documented exception.
 - For debugging, prove the failure mode with direct evidence before declaring root cause.
 - Silent failures live in CI config too. `continue-on-error: true` on a job that has never passed reports the workflow green forever — a check you pay for and never receive. When a job shows `fail` while its workflow shows `success`, treat the mask as the finding: fix the job and drop the flag, or delete the job. Same reflex for a required-check list that is empty, a test step that exits 0 on no tests found, and a green suite whose module never loaded (`ERR_MODULE_NOT_FOUND` greps as zero failures).
 
+## Execution Is the End of the Process (BINDING, 2026-12-14)
+
+- Every plan budgets close-out, implementation, and launch as planned phases.
+  A session ends at a **checkpoint launch**, never parked in draft, local-only
+  code, unmerged PRs, or unacted-upon documents.
+- Draft / local / unmerged is a transit state only, carrying a named next
+  action and an owner — otherwise it is executed or closed.
+- Open-ended processes launch at policy checkpoints in increments instead of
+  accumulating unlaunched work.
+- If something genuinely cannot launch, record before the session ends: the
+  blocker, the exact unblocking action, and whose decision it needs, where
+  the work lives.
+
+## Single Owner, One-Way Truth Flow (BINDING, 2026-12-10/15)
+
+- Every concern has exactly **one owner**; the rest is generated.
+  Truth flows one way: `ChittyID -> canon -> Market definitions -> registry
+  index -> dispatch`, and dispatch is the **only** writer of per-runtime copies.
+- Reconcilers are read-only; retire them into CI gates. Never patch a runtime
+  copy, never let a projection become a source of identity, and never create
+  a parallel registry, database, or schema without explicit approval after
+  proving the existing one insufficient.
+- **Never delete a failover, backup, or fallback path** in a cleanup without
+  proving it dead or its replacement live (2026-12-15 audit rule).
+
+## Brokered Identity and Secrets Access (BINDING, 2026-12-14/15)
+
+- **Brokered identity:** the receiver sees the **originator**, not the broker.
+  Machine callers use **service bindings**, not public hostnames + bearer
+  tokens. MCP at the Cloudflare Access edge is **human-only**.
+- **ChittySecrets access = identity + authority + approvals + context**
+  (TVR tau). D1-D8 ratified 2026-12-15 — do not re-ask. Projection is
+  **fail-closed until measured**. Workers/agents never hold secrets;
+  ChittySecrets seals, rotates, and injects into assigned slots at runtime.
+- **Quan is not an entity and holds no ChittyID** — a projection surface,
+  unbound. Binding rule: mint a **new dedicated principal** (never reuse
+  another agent's identity). Never paste tokens in chat.
+- 1Password remains RETIRED. A one-time, per-use exception granted by the
+  operator for a named task does not reinstate it as a lane or authority.
+
+## Connectors, Adapters, and Actors (BINDING)
+
+Use the lowest-power safe projection (ChittyMarket AGENTS.md). Do not create
+an MCP server because a skill exists, or an agent because a tool has steps.
+
+- **Connector (App/connector):** owns the external account/session and the
+  credential boundary, brokered through ChittyConnect/ChittySecrets. Holds
+  no policy, no classification, no send decision.
+- **Adapter:** stateless protocol translation under the **ch1tty umbrella**
+  (never a raw-backend bypass). Normalizes a platform's events into the
+  canonical envelope and back; owns no durable store of its own.
+- **Actor (`chittyactors/`, `create-actor` skill):** bounded, policy-free
+  executor (Python/Docker/Apify, `chittysdks/actor-base`). One platform +
+  one credential boundary per Actor; extend an existing Actor for another
+  action on the same system before creating a new leaf. Session/cookie
+  auth is a connector decision recorded in its CHARTER, never improvised.
+- **Agent (`chittyagents/`):** the only layer that may hold policy —
+  classification, duplicate detection, routing, approval gates. Canonical
+  pattern is **Push-to-Queue**: the agent judges, auto-approves unless
+  Duplicate or confidence < 0.80, urgency = classification, daily sweep,
+  backlog is mined, never killed.
+
+Canonical envelope for every channel: `channel, platform_thread_id,
+originator (ChittyID/principal), counterparty, direction, timestamp,
+provenance/evidence link, approval_state`. Durable state goes in the
+existing `agent-data` primitives (agent-tasks, agent-interactions,
+ledger-write) via `agent-core`/`agent-cf` kits — no new store per channel.
+
+Channel grouping — one connector per credential boundary, not per surface:
+
+| Boundary | Surfaces | Route |
+|---|---|---|
+| Meta | Messenger, Instagram DMs, Threads DMs, WhatsApp Business | One Meta connector (Graph / WhatsApp Cloud API); three/four adapters |
+| Personal Meta / WhatsApp personal | Messenger/WhatsApp personal accounts | Separate cookie/session connector; in-platform sends only, verified in-thread |
+| Apple | iMessage | Local-only execution on a signed-in Mac host; never pinned to the operator's personal, sleeping machine as standing infra |
+| Telephony | SMS, MMS | One telephony connector per provider/number set (e.g. Quo for business lines); MMS is a media variant of the same adapter, not a new connector |
+| AI peers | Claude, ChatGPT, Grok | **Peer adapters, not messaging connectors:** API where available, otherwise a governed browser session via chittyclaw. Send the verbatim record, not a summary; scope to the correct project/workspace. An unverified peer (e.g. Grokbot, access unproven) is read-only/untrusted until its identity and access are verified |
+| Quan | All of the above | Not a connector. A projection surface bound to its dedicated principal; sends identify the originator per brokered-identity rule and never impersonate the operator |
+
+Send discipline for every channel: external communications keep their
+approval gate; a draft shown to the operator is shown **verbatim** and held
+for yes/no; timeline gates (signing, payment settling, insurance, keys —
+or their channel equivalents) stay separate, none implies another; and
+**sent != read != confirmed** — verify in-thread/at the receiver before
+reporting delivery.
+
 ## References (load on demand — progressive disclosure)
 
 Detailed operational knowledge lives in `references/`; load the relevant file when a task touches that domain rather than carrying it all in context:
