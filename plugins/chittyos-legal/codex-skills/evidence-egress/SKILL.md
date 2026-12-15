@@ -38,7 +38,7 @@ INDEX → CHECK → DRIVE → REPORT. Read-only.
 | `skip_empty` | zero-byte file |
 | `skip_dotfile` | hidden file (.DS_Store, .git/*, etc.) |
 
-INGEST, MOVE, DELETE are **separate explicit subcommands** — not run by the audit.
+INGEST, MOVE, DELETE are separate steps, not run by the audit — ingest via the `pipeline-submit` skill; move/delete are performed outside this skill, after review.
 
 ## Triggers
 
@@ -75,7 +75,7 @@ Verified by `discover.sh --check`:
 - `rclone` with case-specific remotes (`sd_<case_id>:`)
 - A reachable evidence store. **Check which one before assuming** — this differs per deployment:
   - **Cloudflare D1** `chittyevidence-db` (`f486fed7-cba9-47d2-93fb-ca11d90ca084`, account `0bc21e3a5a9de1a4cc843be9c3e98121`) is the live store for the cases handled by this skill, as of 2026-09-19. Query it with the Cloudflare MCP `d1_database_query` tool — `psql`/`NEON_DATABASE_URL` will not reach it.
-  - `psql` + `NEON_DATABASE_URL` (brokered via ChittyConnect / ChittySecrets, `assets/neon-source.sh`) where the store is Neon.
+  - `psql` + `NEON_DATABASE_URL` (brokered via ChittyConnect / ChittySecrets) where the store is Neon.
 - Optional: `chitty_evidence_search` MCP tool as a fallback read path.
 
 **If `NEON_DATABASE_URL` is unset, `discover.sh --check` reports "Neon checks will be skipped" and the audit still runs — producing a report where every file reads `in_neon=no`.** That is a false negative across the board, not a finding. Confirm the store is actually reachable before trusting any `ingest_then_delete` count.
@@ -120,8 +120,8 @@ The `.bin` name is self-verifying — it is the digest's own prefix, so a correc
 
 ## What This Skill Does NOT Do
 
-- Does NOT move files (use `scripts/move.sh` separately after review)
-- Does NOT delete files (use `scripts/cleanup.sh` separately after review)
+- Does NOT move files (moves happen separately, outside this skill, after review)
+- Does NOT delete files (deletes happen separately, outside this skill, after review)
 - Does NOT push to Drive (use `pipeline-submit` skill for ingestion)
 - Does NOT classify documents (that's the pipeline worker's job)
 - Does NOT touch code subtrees — they're skipped, you handle them separately
@@ -138,7 +138,7 @@ The `.bin` name is self-verifying — it is the digest's own prefix, so a correc
 
 ## State
 
-Run state at `${CLAUDE_PLUGIN_ROOT}/skills/evidence-egress/assets/state.json`. Reports at `/tmp/egress-<case>-<run>.csv`. Old reports cleaned after 30 days.
+Run state at `${CLAUDE_PLUGIN_ROOT}/skills/evidence-egress/assets/state.json`. Reports at `/tmp/egress-<case>-<run>.csv`. No automatic cleanup of old reports is performed.
 
 ## Related
 
