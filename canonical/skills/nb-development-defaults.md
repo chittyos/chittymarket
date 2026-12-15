@@ -302,6 +302,24 @@ Exit codes: `0` review returned; `1` usage; `2` chittyclaw or its CLI unreachabl
 `REVIEWER_TIMEOUT`, `REVIEWER_TOOL_CALL`, `REVIEWER_EMPTY_RESULT`, …). On 2 or 3 the
 change was **not** reviewed.
 
+## Prose Is a Projection of Execution (BINDING)
+
+Skill prose, documentation, structured declarations, and config may only describe
+what ships and executes. Any claim about a file, script, subcommand, mechanism,
+retention, or state location must be backed by shipped code. If it is not, the
+claim is **drift**: delete the claim, or build the code — never leave the claim
+standing on its own.
+
+Prose is verified the way projections are verified — by reconcilers and CI gates
+that resolve every asserted reference against the shipped tree — not trusted
+because it was written carefully. A gate that never resolved the reference is not
+verification (see the CI-gates condition under *Default Posture*).
+
+The failure this exists to prevent: prose arriving with a skill, describing
+scripts, subcommands, and state that were never built, then being faithfully
+projected to every runtime — canonical and projections in perfect sync, both
+pointing at paths that exist on no host (#281, #283).
+
 ## Ultracode-Shaped Execution (BINDING posture)
 
 Separation of concerns between AI is the quality mechanism; **fan-out is how it gets
