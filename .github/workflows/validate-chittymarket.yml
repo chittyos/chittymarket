@@ -77,6 +77,15 @@ jobs:
       - name: forbidden skills-path regression tests (#281)
         run: bash scripts/tests/test-forbidden-skills-paths.sh
 
+      # Prose-is-a-projection-of-execution gate (nb-development-defaults):
+      # generalizes the #281/#283 pins repo-wide — every scripts//assets/
+      # reference a canonical skill asserts must resolve to a shipped file
+      # (own projection, repo root, or another skill's projection).
+      # Pre-existing references homed outside this repo are carried as
+      # scoped, dated allowlist entries inside the test, ratcheted stale.
+      - name: prose references execute gate
+        run: bash scripts/tests/test-prose-references-execute.sh
+
       # 1. Plugin lint: every plugin has a valid .claude-plugin/plugin.json,
       #    dependencies resolve, hook configs parse, profiles.json validates.
       - name: scripts/lint-plugins.sh
