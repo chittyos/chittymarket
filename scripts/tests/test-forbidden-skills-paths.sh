@@ -10,9 +10,9 @@
 #   evidence-egress (plugin chittyos-legal): the claude-code projection
 #     ships skills/evidence-egress/scripts/{discover,audit,report}.sh and
 #     assets/config.json. Its scripts derive SKILL_DIR from their own
-#     location and set STATE_FILE="${SKILL_DIR}/assets/state.json"
-#     (scripts/lib.sh), so the State line's assets/state.json is also a
-#     bundled-asset path in the plugin layout, not a ~/.claude path.
+#     location. (An earlier revision also carried a STATE_FILE pointing
+#     at assets/state.json; #283 Part 2 removed it — nothing consumed
+#     it — and the Part 2 pins below keep it out.)
 #   market (plugin chittymarket-manager): the claude-code projection
 #     ships skills/market/market.sh next to its SKILL.md.
 #   Codex projections of both skills carry SKILL.md only — the reference
@@ -130,14 +130,25 @@ check_skill "evidence-egress" \
   "evidence-egress" \
   "scripts/discover.sh" "scripts/audit.sh" "scripts/report.sh"
 
-# evidence-egress State line: assets/state.json is derived by the scripts
-# themselves from their own location (lib.sh STATE_FILE), so it must carry
-# the plugin-root form too — pinned separately since it is not a script.
+# #283 Part 2 (prose limited to what executes): lib.sh defined
+# STATE_FILE="${SKILL_DIR}/assets/state.json" but nothing ever read or
+# wrote it — no state file exists and report.sh derives everything by
+# globbing the report dir. The definition and the canonical State
+# line's run-state claim are deleted; reintroduction waits for a real
+# consumer. Likewise assets/config.json carried a dead
+# report_retention_days key that nothing reads. Pin all three out.
 EG_CANON="$ROOT/canonical/skills/evidence-egress.md"
-if grep -qF '${CLAUDE_PLUGIN_ROOT}/skills/evidence-egress/assets/state.json' "$EG_CANON"; then
-  ok "evidence-egress: state.json referenced via CLAUDE_PLUGIN_ROOT (matches lib.sh SKILL_DIR derivation)"
+EG_LIB="$ROOT/plugins/chittyos-legal/skills/evidence-egress/scripts/lib.sh"
+EG_CONFIG="$ROOT/plugins/chittyos-legal/skills/evidence-egress/assets/config.json"
+if grep -q 'STATE_FILE' "$EG_LIB"; then
+  fail "evidence-egress (#283 Part 2): lib.sh still defines STATE_FILE (no consumer exists)"
 else
-  fail "evidence-egress: state.json not referenced via CLAUDE_PLUGIN_ROOT in $(basename "$EG_CANON")"
+  ok "evidence-egress (#283 Part 2): lib.sh has no STATE_FILE definition"
+fi
+if grep -q 'report_retention_days' "$EG_CONFIG"; then
+  fail "evidence-egress (#283 Part 2): config.json still carries the dead report_retention_days key"
+else
+  ok "evidence-egress (#283 Part 2): config.json has no report_retention_days key"
 fi
 
 # #283: evidence-egress prose pointed at scripts that never shipped —
@@ -148,17 +159,18 @@ fi
 # "separate explicit subcommands" claim was the same class: audit.sh
 # accepts only --root/--case/--all and discover.sh/report.sh have no
 # ingest/move/delete modes — ingest is the pipeline-submit skill and
-# move/delete happen outside this skill. Pin the phantom references
-# out of the canonical skill and its projections.
+# move/delete happen outside this skill. Part 2 adds the State line's
+# assets/state.json run-state claim (the file never existed). Pin the
+# phantom references out of the canonical skill and its projections.
 # Scoped to evidence-egress files only: chitty-cleanup's own
 # scripts/cleanup.sh is real and is referenced by its own skill.
 for f in "$EG_CANON" \
          "$ROOT/plugins/chittyos-legal/skills/evidence-egress/SKILL.md" \
          "$ROOT/plugins/chittyos-legal/codex-skills/evidence-egress/SKILL.md"; do
   [[ -f "$f" ]] || { fail "evidence-egress (#283): file not found: $f"; continue; }
-  hits="$(grep -nE 'scripts/(move|cleanup)\.sh|neon-source\.sh|cleaned after 30 days|separate explicit subcommands' "$f" || true)"
+  hits="$(grep -nE 'scripts/(move|cleanup)\.sh|neon-source\.sh|cleaned after 30 days|separate explicit subcommands|assets/state\.json' "$f" || true)"
   if [[ -n "$hits" ]]; then
-    fail "evidence-egress (#283): ${f#$ROOT/} still references a phantom script, the 30-day cleanup claim, or the nonexistent-subcommands claim: $hits"
+    fail "evidence-egress (#283): ${f#$ROOT/} still references a phantom script, the 30-day cleanup claim, the nonexistent-subcommands claim, or the removed run-state file: $hits"
   else
     ok "evidence-egress (#283): no phantom script references in ${f#$ROOT/}"
   fi

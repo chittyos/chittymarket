@@ -6,7 +6,6 @@ set -euo pipefail
 
 SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CONFIG_FILE="${SKILL_DIR}/assets/config.json"
-STATE_FILE="${SKILL_DIR}/assets/state.json"
 
 # --- config ---------------------------------------------------------------
 

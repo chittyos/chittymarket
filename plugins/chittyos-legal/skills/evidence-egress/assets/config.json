@@ -12,6 +12,5 @@
   "neon_tables_to_try": ["storage.documents", "evidence_documents", "evidence.documents", "documents"],
   "neon_hash_column": "content_hash",
   "neon_hash_column_alternates": ["sha256", "hash", "doc_hash"],
-  "report_dir": "/tmp",
-  "report_retention_days": 30
+  "report_dir": "/tmp"
 }

@@ -1,17 +1,17 @@
 {
-  "canonical_sha": "968ebc179bf12f688c42b786a56a7e8c71b4de39",
+  "canonical_sha": "a121d7e14afe622ccb1275d5b1a212f1350b6899",
   "dispatch": {
-    "canonical_sha": "968ebc179bf12f688c42b786a56a7e8c71b4de39",
-    "projected_at": "2026-12-15T03:20:17Z",
+    "canonical_sha": "a121d7e14afe622ccb1275d5b1a212f1350b6899",
+    "projected_at": "2026-12-15T05:08:31Z",
     "status": "projected",
     "targets": {
-      "claude-code": "f4c65df3dfd4f508f0625efe8b82e39afcd91c76",
-      "codex": "f4c65df3dfd4f508f0625efe8b82e39afcd91c76"
+      "claude-code": "d7a1aa79b2239858adf7951e6bfc9101df5b13fa",
+      "codex": "d7a1aa79b2239858adf7951e6bfc9101df5b13fa"
     }
   },
   "targets": {
-    "claude-code": "f4c65df3dfd4f508f0625efe8b82e39afcd91c76",
-    "codex": "f4c65df3dfd4f508f0625efe8b82e39afcd91c76"
+    "claude-code": "d7a1aa79b2239858adf7951e6bfc9101df5b13fa",
+    "codex": "d7a1aa79b2239858adf7951e6bfc9101df5b13fa"
   },
   "verification": {
     "projection": {
