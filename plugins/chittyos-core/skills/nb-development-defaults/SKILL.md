@@ -633,32 +633,32 @@ Adversarial Review* alone; a governing document follows this section too.
 - **Verdicts are tracked state, not conversation:** both reviewers record
   `VERDICT: PASS` / `VERDICT: BLOCK` on the PR; ratification requires
   two PASSes.
-- "Reviewer other than the author": for the **adversarial** review, a
-  distinct session **and** a model not on the implementer denylist (see
-  *Separated Adversarial Review* — the review lane refuses the
-  implementer's own models); for the **neurodivergent** review, a
-  distinct agent session or model from the author's counts.
+- "Reviewer other than the author" — two different tests:
+  - **Adversarial:** distinct session **AND** a model not on the
+    implementer denylist.
+  - **Neurodivergent:** distinct session **OR** model.
+  The denylist is *Separated Adversarial Review*'s: the review lane
+  refuses the implementer's own models.
 
 ## Execution Is the End of the Process (BINDING, 2026-12-14)
 
-- **Approval and review gates outrank checkpoint launch.** An open PR
-  with the blocker record below filed in its GitHub issue *is* a
-  checkpoint launch, not a parked draft — never merge unreviewed or
-  close good work to satisfy this section.
+- **Approval and review gates outrank checkpoint launch.** Open, gated
+  work with a blocker record filed in its GitHub issue *is* a checkpoint
+  launch, not a parked draft — never merge unreviewed or close good work
+  to satisfy this section. A blocker record, filed before the session
+  ends, states: the blocker, the exact unblocking action, and whose
+  decision it needs (see *Work Registration*).
 - Every plan budgets close-out, implementation, and launch as planned phases.
   A session ends at a **checkpoint launch**, never parked in draft, local-only
-  code, unmerged PRs, or unacted-upon documents — **except** an open PR
-  carrying the blocker record below, which is a checkpoint launch under
-  the lead bullet, not a parked draft.
+  code, unmerged PRs, or unacted-upon documents — **except** open, gated
+  work with a blocker record filed in its GitHub issue, which is a
+  checkpoint launch, not a parked draft.
 - Draft / local / unmerged is a transit state only, carrying a named next
-  action and an owner — otherwise it is executed or closed. Closing never
-  applies to good work blocked on a review or approval gate; that work
-  stays open under the lead bullet.
+  action and an owner — otherwise it is executed or closed, **except**
+  open, gated work with a blocker record filed in its GitHub issue,
+  which stays open.
 - Open-ended processes launch at checkpoints in increments instead of
   accumulating unlaunched work.
-- If something genuinely cannot launch, record before the session ends, in
-  its GitHub issue (see *Work Registration*): the blocker, the exact
-  unblocking action, and whose decision it needs.
 
 ## Single Owner, One-Way Truth Flow (BINDING, 2026-12-10/15)
 
