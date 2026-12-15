@@ -9,12 +9,16 @@
 # (frontmatter excluded, see below), read on continuation-joined lines (a
 # backslash-newline is deleted, exactly as a reader/shell sees it). Three
 # reference forms are extracted:
-#   CPR   ${CLAUDE_PLUGIN_ROOT}/skills/<skill>/(scripts|assets)/<path>
-#         -> resolved exactly: plugins/<plugin-of-skill>/skills/<skill>/<path>
+#   CPR   ${CLAUDE_PLUGIN_ROOT}/skills/<skill>/(scripts|assets)/<path>,
+#         braced or unbraced ($CLAUDE_PLUGIN_ROOT/skills/...)
+#         -> resolved exactly: plugins/<plugin-of-skill>/skills/<skill>/<path>.
+#         An anchor skill that is not a canonical skill FAILS: the
+#         reference resolves nowhere, so it is drift, not a skip.
 #   LIT   plugins/<plug>/skills/<skill>/(scripts|assets)/<path>
 #         -> resolved exactly, as written.
 #   BARE  (scripts|assets)/<path> at a token boundary (not preceded by a
-#         path character, $, ~, { or }) -> resolved against, in order:
+#         path character, $, ~, { or }; a leading ./ is a boundary, not
+#         a path continuation) -> resolved against, in order:
 #         the skill's own projection dir, the repo root, then any other
 #         skill's projection dir. A bare reference is a claim that the
 #         file exists SOMEWHERE it could plausibly mean; it fails only
@@ -24,9 +28,12 @@
 # executables (#213).
 #
 # SCOPE — what is deliberately NOT scanned, and why:
-#   - Frontmatter. source_links metadata lives there and is already
-#     resolved by scripts/check-source-freshness.sh; this gate owns body
-#     prose claims, not metadata.
+#   - Frontmatter. Only source_links are covered elsewhere —
+#     scripts/check-source-freshness.sh resolves source_links and
+#     nothing else; this gate owns body prose claims, not metadata.
+#   - canonical/agents/, canonical/commands/, canonical/workflows/.
+#     Only canonical/skills bodies are scanned; references asserted in
+#     those trees are outside this gate's scope.
 #   - ~/.claude and other home/config paths. They never match: a
 #     (scripts|assets)/ token preceded by / (or $/~/{/}) is not BARE, and
 #     only the two anchored forms above are checked exactly.
@@ -112,9 +119,7 @@ extract_refs() {
       r = clean(rel)
       if (r ~ /^(scripts|assets)\/.+/) print kind "\t" skill "\t" plug "\t" r
     }
-    function scan(s,   i, j, k, skill, plug, rel, pre, tok, anchor) {
-      # CPR: ${CLAUDE_PLUGIN_ROOT}/skills/<skill>/<rel>
-      anchor = "${CLAUDE_PLUGIN_ROOT}/skills/"
+    function scan_cpr(s, anchor,   i, j, k, skill, rel) {
       i = 1
       while ((j = index(substr(s, i), anchor)) > 0) {
         k = i + j - 1 + length(anchor)
@@ -125,6 +130,14 @@ extract_refs() {
         }
         i = k
       }
+    }
+    function scan(s,   i, j, k, skill, plug, rel, pre, tok, anchor) {
+      # CPR: ${CLAUDE_PLUGIN_ROOT}/skills/<skill>/<rel>, braced or
+      # unbraced. The two anchors are disjoint: the braced form has }
+      # where the unbraced form requires /, so neither loop can match
+      # the other spelling.
+      scan_cpr(s, "${CLAUDE_PLUGIN_ROOT}/skills/")
+      scan_cpr(s, "$CLAUDE_PLUGIN_ROOT/skills/")
       # LIT: plugins/<plug>/skills/<skill>/<rel>
       i = 1
       while ((j = index(substr(s, i), "plugins/")) > 0) {
@@ -149,7 +162,16 @@ extract_refs() {
         if (j == 0 || (k > 0 && k < j)) j = k
         j = i + j - 1
         pre = (j == 1) ? "" : substr(s, j - 1, 1)
-        if (pre != "" && (is_path_char(pre) || pre == "$" || pre == "~" || pre == "{" || pre == "}")) {
+        # A leading ./ is a token boundary, not a path continuation:
+        # "./scripts/x" asserts a path relative to here, so resolve the
+        # token (which starts at j, ./ already stripped) as BARE. The
+        # ./ itself must sit at a boundary — "foo./scripts" and
+        # "../scripts" stay path continuations and are skipped.
+        if (pre == "/" && j >= 3 && substr(s, j - 2, 1) == "." && (j == 3 || (substr(s, j - 3, 1) != "" && !is_path_char(substr(s, j - 3, 1)) && substr(s, j - 3, 1) != "$" && substr(s, j - 3, 1) != "~" && substr(s, j - 3, 1) != "{" && substr(s, j - 3, 1) != "}"))) {
+          tok = substr(s, j, path_len(s, j))
+          emit("BARE", "-", "-", tok)
+          i = j + length(tok)
+        } else if (pre != "" && (is_path_char(pre) || pre == "$" || pre == "~" || pre == "{" || pre == "}")) {
           i = j + 1
         } else {
           tok = substr(s, j, path_len(s, j))
@@ -202,7 +224,8 @@ for f in "$CANON"/*.md; do
       CPR)
         tp="$(plugin_of "$askill")"
         if [[ -z "$tp" ]]; then
-          echo "note - $skill: reference to skills/$askill/$rel skipped — $askill is not a canonical skill"
+          fail "$skill: prose references \${CLAUDE_PLUGIN_ROOT}/skills/$askill/$rel (CPR) but $askill is not a canonical skill — the anchor resolves nowhere; delete the claim or fix the skill name"
+          skill_fails=$((skill_fails + 1))
           continue
         fi
         [[ -e "$ROOT/plugins/$tp/skills/$askill/$rel" ]] && resolved="plugins/$tp/skills/$askill/$rel"
