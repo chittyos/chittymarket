@@ -22,8 +22,9 @@ Drive a feature request from one-line prompt to merged PR with full ChittyOS can
 ```bash
 # Repo copy (source of truth):
 #   plugins/chittyagent-autobot/skills/chitty-autonomy/scripts/preflight.sh
-# Installed copy, when this skill is loaded from the runtime skills dir:
-~/.claude/skills/chitty-autonomy/scripts/preflight.sh
+# Installed copy — resolve relative to the plugin root (never a local
+# ~/.claude/skills install; that path is forbidden and does not exist):
+"${CLAUDE_PLUGIN_ROOT}/skills/chitty-autonomy/scripts/preflight.sh"
 ```
 
 Exit 0 = proceed. Non-zero = **stop and report**; do not start the pipeline.

@@ -63,8 +63,7 @@ If `chitty_id` is missing, fail with: "No bound ChittyID — cannot affirm sover
 >    (mychitty Phase 0 continuity substrate)."*
 >
 > Run the `chitty-autonomy` preflight before this step
-> (`plugins/chittyagent-autobot/skills/chitty-autonomy/scripts/preflight.sh`, installed as
-> `~/.claude/skills/chitty-autonomy/scripts/preflight.sh`).
+> (`${CLAUDE_PLUGIN_ROOT}/skills/chitty-autonomy/scripts/preflight.sh`).
 
 Establish the identity binding through the continuity substrate first:
 
