@@ -665,6 +665,21 @@ repository has an explicitly documented exception.
 - For debugging, prove the failure mode with direct evidence before declaring root cause.
 - Silent failures live in CI config too. `continue-on-error: true` on a job that has never passed reports the workflow green forever — a check you pay for and never receive. When a job shows `fail` while its workflow shows `success`, treat the mask as the finding: fix the job and drop the flag, or delete the job. Same reflex for a required-check list that is empty, a test step that exits 0 on no tests found, and a green suite whose module never loaded (`ERR_MODULE_NOT_FOUND` greps as zero failures).
 
+## Dual Review for Policy and Design Documents (BINDING, 2026-12-15)
+
+Policy, taxonomy/ontology, and system-design documents are not ratified
+on a single read or on adversarial review alone. Each requires **both**,
+in parallel, by reviewers other than the author:
+
+1. **Adversarial review** — attack the document against the built reality:
+   contradictions, unshipped claims, failure modes.
+2. **Neurodivergent review** — read it as a system the operator has to
+   live inside: cognitive load, ambiguity, silent state, error cost.
+
+Ratification (merge of a governing document) waits for both verdicts and
+for their findings to be addressed. A code change follows *Separated
+Adversarial Review* alone; a governing document follows this section too.
+
 ## Execution Is the End of the Process (BINDING, 2026-12-14)
 
 - Every plan budgets close-out, implementation, and launch as planned phases.
