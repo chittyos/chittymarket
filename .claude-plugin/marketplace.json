@@ -140,6 +140,16 @@
     }
 ,
     {
+      "name": "furnished-condos",
+      "description": "FURNISHED-CONDOS.COM operations — lease compilation (Illinois / Chicago statutory package, TurboTenant e-sign tagging) and the weekly attachment drift watcher. Canonical definitions live in canonical/; projected by chittyagent-dispatch.",
+      "version": "0.2.0",
+      "source": "./plugins/furnished-condos",
+      "strict": false,
+      "category": "ecosystem",
+      "keywords": []
+    }
+,
+    {
       "name": "nb-dev",
       "description": "ChittyOS Development: engineering workflows, governance, MCP routing, recursive development and Manifest Forge publishing.",
       "version": "0.4.1",

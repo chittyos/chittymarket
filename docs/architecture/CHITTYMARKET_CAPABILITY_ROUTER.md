@@ -608,34 +608,34 @@ Users should not shop for “ChittyMCP.” They should enable JTBD capabilities.
 
 <!-- BEGIN GENERATED: router-distribution — scripts/generate-router-doc-tables.py -->
 
-Current generated overlay: **152 capabilities**. Every table in this section is rendered by `scripts/generate-router-doc-tables.py` from `capabilities.generated.json` and `views/*.json`, and CI fails on drift. Do not edit these tables by hand — the edit will be overwritten and the gate will catch it.
+Current generated overlay: **154 capabilities**. Every table in this section is rendered by `scripts/generate-router-doc-tables.py` from `capabilities.generated.json` and `views/*.json`, and CI fails on drift. Do not edit these tables by hand — the edit will be overwritten and the gate will catch it.
 
 ## 7.1 By Job
 
 | Group | Count | Percent |
 |---|---:|---:|
-| connect | 53 | 34.9% |
-| build | 32 | 21.1% |
-| govern | 15 | 9.9% |
-| ship | 13 | 8.6% |
-| workspace | 13 | 8.6% |
-| legal | 10 | 6.6% |
+| connect | 53 | 34.4% |
+| build | 32 | 20.8% |
+| govern | 15 | 9.7% |
+| workspace | 15 | 9.7% |
+| ship | 13 | 8.4% |
+| legal | 10 | 6.5% |
 | local-lab | 6 | 3.9% |
 | agent-runtime | 4 | 2.6% |
-| internal | 3 | 2.0% |
+| internal | 3 | 1.9% |
 | market | 2 | 1.3% |
-| finance | 1 | 0.7% |
-| Total | 152 | 100% |
+| finance | 1 | 0.6% |
+| Total | 154 | 100% |
 
 ## 7.2 By Execution Class
 
 | Execution Class | Count |
 |---|---:|
 | @chitty/connectors | 111 |
-| @chitty/workspace | 22 |
+| @chitty/workspace | 23 |
 | @chitty/reasoning | 11 |
-| @chitty/ambient | 8 |
-| Total | 152 |
+| @chitty/ambient | 9 |
+| Total | 154 |
 
 ## 7.3 By Channel Compatibility
 
@@ -643,44 +643,44 @@ Compatibility follows the router rule used by `views/by-channel.json`: an absent
 
 | Channel | Compatible | Excluded | Excluded groups |
 |---|---:|---:|---|
-| `claude_code` | 152 | 0 | — |
-| `claude_desktop` | 151 | 1 | connect |
-| `codex` | 151 | 1 | connect |
-| `ch1tty` | 152 | 0 | — |
-| `openclaw` | 144 | 8 | legal/connect/local-lab |
-| `chatgpt` | 128 | 24 | ship/govern/local-lab/agent-runtime/connect/build |
-| `claude_ai` | 128 | 24 | ship/govern/local-lab/agent-runtime/connect/build |
+| `claude_code` | 154 | 0 | — |
+| `claude_desktop` | 153 | 1 | connect |
+| `codex` | 153 | 1 | connect |
+| `ch1tty` | 154 | 0 | — |
+| `openclaw` | 145 | 9 | legal/connect/local-lab/workspace |
+| `chatgpt` | 130 | 24 | ship/govern/local-lab/agent-runtime/connect/build |
+| `claude_ai` | 130 | 24 | ship/govern/local-lab/agent-runtime/connect/build |
 
 ## 7.4 By Context Cost
 
 | Cost | Count |
 |---|---:|
-| medium | 94 |
-| low | 46 |
+| medium | 95 |
+| low | 47 |
 | high | 12 |
-| Total | 152 |
+| Total | 154 |
 
 ## 7.5 By Authority
 
-Authority flags are non-exclusive — a capability may carry several (a `legal` write requires both `requires_case` and `non_repudiation_required`), so this column sums to more than 152.
+Authority flags are non-exclusive — a capability may carry several (a `legal` write requires both `requires_case` and `non_repudiation_required`), so this column sums to more than 154.
 
 | Flag | Count |
 |---|---:|
-| requires_chittyid_only (default) | 116 |
+| requires_chittyid_only (default) | 117 |
 | requires_governance_authority | 16 |
 | requires_deploy_authority | 12 |
 | non_repudiation_required | 11 |
-| no_last_case_fallback | 6 |
+| no_last_case_fallback | 7 |
 | requires_case | 6 |
 
 ## 7.6 Assignment Attribution
 
 | Source | Count |
 |---|---:|
-| override | 66 |
+| override | 68 |
 | name-rule | 50 |
 | category | 36 |
-| Total | 152 |
+| Total | 154 |
 
 <!-- END GENERATED: router-distribution -->
 

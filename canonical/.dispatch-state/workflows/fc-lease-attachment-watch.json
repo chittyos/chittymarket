@@ -1,0 +1,28 @@
+{
+  "canonical_sha": "5fbf2db4a93448e993c1619fa28a9ddf1bbcf740",
+  "dispatch": {
+    "canonical_sha": "5fbf2db4a93448e993c1619fa28a9ddf1bbcf740",
+    "projected_at": "2026-12-15T01:04:32Z",
+    "status": "projected",
+    "targets": {
+      "claude-code": "0689e9f883ca0a8199f9283c8fe2b1983434228c"
+    }
+  },
+  "targets": {
+    "claude-code": "0689e9f883ca0a8199f9283c8fe2b1983434228c"
+  },
+  "verification": {
+    "projection": {
+      "findings": [],
+      "method": "dispatch-audit",
+      "status": "pending",
+      "verified_at": null
+    },
+    "runtime": {
+      "method": null,
+      "status": "not_run",
+      "targets": {},
+      "verified_at": null
+    }
+  }
+}

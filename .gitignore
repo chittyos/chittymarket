@@ -25,3 +25,6 @@ npm-debug.log*
 .env
 .env.*
 !.env.example
+
+# HarnessKit plugin session logs (local tooling, not repo content)
+.harnesskit/

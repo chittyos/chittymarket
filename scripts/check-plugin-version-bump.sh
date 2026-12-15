@@ -43,7 +43,7 @@ manifest_for() {
 }
 
 version_at() {  # <ref> <path> -> version string, or empty
-  git show "$1:$2" 2>/dev/null | python3 -c '
+  { git show "$1:$2" 2>/dev/null || true; } | python3 -c '
 import json,sys
 try: print(json.load(sys.stdin).get("version",""))
 except Exception: print("")

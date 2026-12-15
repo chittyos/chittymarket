@@ -1170,6 +1170,22 @@
         "group_assignment_source": "override"
       },
       {
+        "capability_id": "chittycanon://capability/workspace/fc-lease-compile",
+        "name": "FC Lease Compile — Illinois / Chicago execution package",
+        "execution_class": "@chitty/workspace",
+        "visibility": "recommended",
+        "advisory_disposition": "local-only",
+        "group_assignment_source": "override"
+      },
+      {
+        "capability_id": "chittycanon://capability/workspace/fc-lease-attachment-watch",
+        "name": "FC lease attachment watcher (weekly drift loop)",
+        "execution_class": "@chitty/ambient",
+        "visibility": "advanced",
+        "advisory_disposition": "local-only",
+        "group_assignment_source": "override"
+      },
+      {
         "capability_id": "chittycanon://capability/workspace/goal-creator",
         "name": "Goal Creator",
         "execution_class": "@chitty/ambient",
@@ -1254,6 +1270,6 @@
     "local-lab": 6,
     "market": 2,
     "ship": 13,
-    "workspace": 13
+    "workspace": 15
   }
 }

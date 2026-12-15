@@ -4,13 +4,13 @@
   "view": "by-channel",
   "description": "Capabilities grouped by supported channel",
   "counts": {
-    "ch1tty": 152,
-    "chatgpt": 128,
-    "claude_ai": 128,
-    "claude_code": 152,
-    "claude_desktop": 151,
-    "codex": 151,
-    "openclaw": 144
+    "ch1tty": 154,
+    "chatgpt": 130,
+    "claude_ai": 130,
+    "claude_code": 154,
+    "claude_desktop": 153,
+    "codex": 153,
+    "openclaw": 145
   },
   "groups": {
     "ch1tty": [
@@ -396,6 +396,22 @@
         "group": "legal",
         "execution_class": "@chitty/reasoning",
         "visibility": "recommended",
+        "group_assignment_source": "override"
+      },
+      {
+        "id": "chittycanon://capability/workspace/fc-lease-compile",
+        "name": "FC Lease Compile — Illinois / Chicago execution package",
+        "group": "workspace",
+        "execution_class": "@chitty/workspace",
+        "visibility": "recommended",
+        "group_assignment_source": "override"
+      },
+      {
+        "id": "chittycanon://capability/workspace/fc-lease-attachment-watch",
+        "name": "FC lease attachment watcher (weekly drift loop)",
+        "group": "workspace",
+        "execution_class": "@chitty/ambient",
+        "visibility": "advanced",
         "group_assignment_source": "override"
       },
       {
@@ -1513,6 +1529,22 @@
         "group_assignment_source": "override"
       },
       {
+        "id": "chittycanon://capability/workspace/fc-lease-compile",
+        "name": "FC Lease Compile — Illinois / Chicago execution package",
+        "group": "workspace",
+        "execution_class": "@chitty/workspace",
+        "visibility": "recommended",
+        "group_assignment_source": "override"
+      },
+      {
+        "id": "chittycanon://capability/workspace/fc-lease-attachment-watch",
+        "name": "FC lease attachment watcher (weekly drift loop)",
+        "group": "workspace",
+        "execution_class": "@chitty/ambient",
+        "visibility": "advanced",
+        "group_assignment_source": "override"
+      },
+      {
         "id": "chittycanon://capability/govern/fact-governance",
         "name": "Fact Governance",
         "group": "govern",
@@ -2536,6 +2568,22 @@
         "group": "legal",
         "execution_class": "@chitty/reasoning",
         "visibility": "recommended",
+        "group_assignment_source": "override"
+      },
+      {
+        "id": "chittycanon://capability/workspace/fc-lease-compile",
+        "name": "FC Lease Compile — Illinois / Chicago execution package",
+        "group": "workspace",
+        "execution_class": "@chitty/workspace",
+        "visibility": "recommended",
+        "group_assignment_source": "override"
+      },
+      {
+        "id": "chittycanon://capability/workspace/fc-lease-attachment-watch",
+        "name": "FC lease attachment watcher (weekly drift loop)",
+        "group": "workspace",
+        "execution_class": "@chitty/ambient",
+        "visibility": "advanced",
         "group_assignment_source": "override"
       },
       {
@@ -3666,6 +3714,22 @@
         "group": "legal",
         "execution_class": "@chitty/reasoning",
         "visibility": "recommended",
+        "group_assignment_source": "override"
+      },
+      {
+        "id": "chittycanon://capability/workspace/fc-lease-compile",
+        "name": "FC Lease Compile — Illinois / Chicago execution package",
+        "group": "workspace",
+        "execution_class": "@chitty/workspace",
+        "visibility": "recommended",
+        "group_assignment_source": "override"
+      },
+      {
+        "id": "chittycanon://capability/workspace/fc-lease-attachment-watch",
+        "name": "FC lease attachment watcher (weekly drift loop)",
+        "group": "workspace",
+        "execution_class": "@chitty/ambient",
+        "visibility": "advanced",
         "group_assignment_source": "override"
       },
       {
@@ -4887,6 +4951,22 @@
         "group_assignment_source": "override"
       },
       {
+        "id": "chittycanon://capability/workspace/fc-lease-compile",
+        "name": "FC Lease Compile — Illinois / Chicago execution package",
+        "group": "workspace",
+        "execution_class": "@chitty/workspace",
+        "visibility": "recommended",
+        "group_assignment_source": "override"
+      },
+      {
+        "id": "chittycanon://capability/workspace/fc-lease-attachment-watch",
+        "name": "FC lease attachment watcher (weekly drift loop)",
+        "group": "workspace",
+        "execution_class": "@chitty/ambient",
+        "visibility": "advanced",
+        "group_assignment_source": "override"
+      },
+      {
         "id": "chittycanon://capability/govern/fact-governance",
         "name": "Fact Governance",
         "group": "govern",
@@ -6097,6 +6177,22 @@
         "group_assignment_source": "override"
       },
       {
+        "id": "chittycanon://capability/workspace/fc-lease-compile",
+        "name": "FC Lease Compile — Illinois / Chicago execution package",
+        "group": "workspace",
+        "execution_class": "@chitty/workspace",
+        "visibility": "recommended",
+        "group_assignment_source": "override"
+      },
+      {
+        "id": "chittycanon://capability/workspace/fc-lease-attachment-watch",
+        "name": "FC lease attachment watcher (weekly drift loop)",
+        "group": "workspace",
+        "execution_class": "@chitty/ambient",
+        "visibility": "advanced",
+        "group_assignment_source": "override"
+      },
+      {
         "id": "chittycanon://capability/govern/fact-governance",
         "name": "Fact Governance",
         "group": "govern",
@@ -7264,6 +7360,14 @@
         "group": "legal",
         "execution_class": "@chitty/reasoning",
         "visibility": "recommended",
+        "group_assignment_source": "override"
+      },
+      {
+        "id": "chittycanon://capability/workspace/fc-lease-attachment-watch",
+        "name": "FC lease attachment watcher (weekly drift loop)",
+        "group": "workspace",
+        "execution_class": "@chitty/ambient",
+        "visibility": "advanced",
         "group_assignment_source": "override"
       },
       {
