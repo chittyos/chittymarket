@@ -91,7 +91,11 @@ for plugin_dir in "$PLUGINS_DIR"/*/; do
     sm="$sd/SKILL.md"
     [ -f "$sm" ] || continue
     # Must start with --- frontmatter delimiter
-    if ! head -1 "$sm" | grep -qx -- "---"; then
+    # (No `| grep -q` pipelines anywhere in this script — see #233: under
+    # pipefail, grep -q exiting early SIGPIPEs the writer and flips the check.)
+    first_line=""
+    IFS= read -r first_line < "$sm" || true
+    if [ "$first_line" != "---" ]; then
       red "  ERROR: $plugin_name/$skill_name/SKILL.md missing YAML frontmatter (must start with ---)"
       ERRORS=$((ERRORS + 1))
       continue
@@ -106,8 +110,11 @@ for plugin_dir in "$PLUGINS_DIR"/*/; do
     # Extract frontmatter and check for required fields
     fm=$(head -n "$fm_end" "$sm")
     missing=""
-    echo "$fm" | grep -qE "^name\s*:" || missing="$missing name"
-    echo "$fm" | grep -qE "^description\s*:" || missing="$missing description"
+    # Here-strings, not `echo "$fm" | grep -q` (#233): grep -q exits on first
+    # match, echo takes SIGPIPE, and pipefail reports the pipeline as failed —
+    # a present field was intermittently reported missing.
+    grep -qE "^name\s*:" <<< "$fm" || missing="$missing name"
+    grep -qE "^description\s*:" <<< "$fm" || missing="$missing description"
     if [ -n "$missing" ]; then
       red "  ERROR: $plugin_name/$skill_name/SKILL.md frontmatter missing fields:$missing"
       ERRORS=$((ERRORS + 1))
@@ -247,7 +254,7 @@ for name, profile in data.get('profiles', {}).items():
 
   for line in $profiles; do
     IFS='|' read -r profile_name plugin_ref <<< "$line"
-    if ! echo "$all_plugins" | tr ' ' '\n' | grep -qx "$plugin_ref"; then
+    if ! grep -qx "$plugin_ref" <<< "${all_plugins// /$'\n'}"; then
       yellow "  WARN: Profile '$profile_name' references unknown plugin '$plugin_ref'"
       WARNINGS=$((WARNINGS + 1))
     fi
