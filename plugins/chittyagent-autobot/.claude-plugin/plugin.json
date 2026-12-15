@@ -1,6 +1,6 @@
 {
   "name": "chittyagent-autobot",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Autonomous PR-driver agent for ChittyOS \u2014 orchestrates the canonical Sovereignty \u2192 Discover \u2192 Plan \u2192 Generate \u2192 Implement \u2192 Review \u2192 Tidy \u2192 CI/CD \u2192 Ship \u2192 Memory pipeline. Sovereignty-cert gated, pentad-aware, replaces the structured-autonomy trio.",
   "author": {
     "name": "ChittyOS",

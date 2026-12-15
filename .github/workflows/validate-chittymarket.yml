@@ -65,6 +65,12 @@ jobs:
       - name: lint-plugins section-8b regression tests (#277)
         run: bash scripts/tests/test-lint-plugins-section8b.sh
 
+      # #239: the chitty-autonomy skills must reference preflight.sh via
+      # ${CLAUDE_PLUGIN_ROOT}, never a forbidden ~/.claude/skills install
+      # path (which does not exist on operator hosts).
+      - name: autobot preflight path regression tests (#239)
+        run: bash scripts/tests/test-autobot-preflight-path.sh
+
       # 1. Plugin lint: every plugin has a valid .claude-plugin/plugin.json,
       #    dependencies resolve, hook configs parse, profiles.json validates.
       - name: scripts/lint-plugins.sh
