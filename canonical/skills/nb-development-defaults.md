@@ -698,8 +698,11 @@ Adversarial Review* alone; a governing document follows this section too.
 - **Verdicts are tracked state, not conversation:** both reviewers record
   `VERDICT: PASS` / `VERDICT: BLOCK` on the PR; ratification requires
   two PASSes.
-- A distinct agent session/model from the author's counts as a
-  "reviewer other than the author" for both reviews.
+- "Reviewer other than the author": for the **adversarial** review, a
+  distinct session **and** a model not on the implementer denylist (see
+  *Separated Adversarial Review* — the review lane refuses the
+  implementer's own models); for the **neurodivergent** review, a
+  distinct agent session or model from the author's counts.
 
 ## Execution Is the End of the Process (BINDING, 2026-12-14)
 
@@ -709,9 +712,13 @@ Adversarial Review* alone; a governing document follows this section too.
   close good work to satisfy this section.
 - Every plan budgets close-out, implementation, and launch as planned phases.
   A session ends at a **checkpoint launch**, never parked in draft, local-only
-  code, unmerged PRs, or unacted-upon documents.
+  code, unmerged PRs, or unacted-upon documents — **except** an open PR
+  carrying the blocker record below, which is a checkpoint launch under
+  the lead bullet, not a parked draft.
 - Draft / local / unmerged is a transit state only, carrying a named next
-  action and an owner — otherwise it is executed or closed.
+  action and an owner — otherwise it is executed or closed. Closing never
+  applies to good work blocked on a review or approval gate; that work
+  stays open under the lead bullet.
 - Open-ended processes launch at checkpoints in increments instead of
   accumulating unlaunched work.
 - If something genuinely cannot launch, record before the session ends, in
@@ -740,9 +747,11 @@ Adversarial Review* alone; a governing document follows this section too.
   Machine callers use **service bindings**, not public hostnames + bearer
   tokens. MCP at the Cloudflare Access edge is **human-only**.
 - **ChittySecrets access = identity + authority + approvals + context**
-  (TVR tau). D1-D8 ratified 2026-12-15 — do not re-ask; their text lives
-  in the ChittySecrets activation record (operator's goal workspace,
-  `HARDENED_PATH.md`), not in this document. Projection is **fail-closed
+  (TVR tau). D1-D8 ratified 2026-12-15 — do not re-ask. Their text is
+  `D1_D8_RECOMMENDATIONS.md` in the ChittySecrets activation workspace;
+  that file predates the ratification and says so on its face — the
+  ratification itself is the operator's 2026-12-15 decision, recorded
+  in the operator's memory, not in that file. Projection is **fail-closed
   until measured**: the measurement is a consumer service receiving an
   injected secret end-to-end, and its result is recorded in that
   service's GitHub issue — until that record exists, the condition has
