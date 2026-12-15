@@ -1,21 +1,21 @@
 {
-  "canonical_sha": "a65b2de4b9fda76efe290debbbddc05ad00610af",
+  "canonical_sha": "00644f21d03e62c29259c9f1154a168f41a69df6",
   "dispatch": {
-    "canonical_sha": "a65b2de4b9fda76efe290debbbddc05ad00610af",
-    "projected_at": "2026-12-15T05:26:13Z",
+    "canonical_sha": "00644f21d03e62c29259c9f1154a168f41a69df6",
+    "projected_at": "2026-12-15T14:56:02Z",
     "status": "projected",
     "targets": {
-      "claude-code": "a43a022986e2d4e05ac5df45d2bec032221896fc",
-      "codex": "a43a022986e2d4e05ac5df45d2bec032221896fc",
-      "openclaw": "a43a022986e2d4e05ac5df45d2bec032221896fc",
-      "universal": "a43a022986e2d4e05ac5df45d2bec032221896fc"
+      "claude-code": "839565859913d9d1279f2958c417360184c07ea5",
+      "codex": "839565859913d9d1279f2958c417360184c07ea5",
+      "openclaw": "839565859913d9d1279f2958c417360184c07ea5",
+      "universal": "839565859913d9d1279f2958c417360184c07ea5"
     }
   },
   "targets": {
-    "claude-code": "a43a022986e2d4e05ac5df45d2bec032221896fc",
-    "codex": "a43a022986e2d4e05ac5df45d2bec032221896fc",
-    "openclaw": "a43a022986e2d4e05ac5df45d2bec032221896fc",
-    "universal": "a43a022986e2d4e05ac5df45d2bec032221896fc"
+    "claude-code": "839565859913d9d1279f2958c417360184c07ea5",
+    "codex": "839565859913d9d1279f2958c417360184c07ea5",
+    "openclaw": "839565859913d9d1279f2958c417360184c07ea5",
+    "universal": "839565859913d9d1279f2958c417360184c07ea5"
   },
   "verification": {
     "projection": {
