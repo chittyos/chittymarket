@@ -141,6 +141,7 @@ FAKE_DIR="$(mktemp -d)"
 trap 'rm -rf "$FAKE_DIR"' EXIT
 cat > "$FAKE_DIR/ssh" <<'FAKE'
 #!/usr/bin/env bash
+printf '%s\n' "$@" >> "$FAKE_SSH_ARGS"
 cmd="${*: -1}"
 case "$cmd" in
   *"auth status"*) echo '{"loggedIn":true,"authMethod":"claude.ai","subscriptionType":"max"}'; exit 0 ;;
@@ -158,7 +159,7 @@ chmod +x "$FAKE_DIR/ssh"
 printf 'diff --git a/x b/x\n+hello\n' > "$FAKE_DIR/diff"
 run_fake() { # mode lane extra...
   local mode="$1" lane="$2"; shift 2
-  PATH="$FAKE_DIR:$PATH" FAKE_SSH_MODE="$mode" FAKE_SSH_CAPTURE="$FAKE_DIR/capture" \
+  PATH="$FAKE_DIR:$PATH" FAKE_SSH_MODE="$mode" FAKE_SSH_CAPTURE="$FAKE_DIR/capture" FAKE_SSH_ARGS="$FAKE_DIR/args" \
     REVIEW_LANE="$lane" REVIEW_NODE=fakehost timeout 60 bash "$SCRIPT" "$FAKE_DIR/diff" "$@" 2>&1
 }
 
@@ -202,6 +203,48 @@ else
     fail "gateway lane requester context does not follow the diff"
   else
     ok "gateway lane -p text lands inside the requester-context delimiters, after the diff"
+  fi
+fi
+
+# --- #253: BOTH lanes' instructions carry the reviewer-owned verdict rule -----
+# The gate caller parses exactly one final `VERDICT: PASS` / `VERDICT: BLOCK`
+# line. The subscription lane's framing always carried that rule; the gateway
+# lane's private prompt head did not, so a gateway review could never satisfy
+# the gate (VERDICT_MISSING every time). Both lanes now send the one shared
+# REVIEWER_FRAMING. Assert on what each lane actually transmits, not on source
+# text: the gateway prompt is captured above; the subscription lane's system
+# prompt travels %q-quoted in the ssh argv, so backslashes are stripped before
+# matching (an escaped space is still a space in the prompt the reviewer sees).
+if [[ -s "$FAKE_DIR/capture" ]]; then
+  for needle in "Verdict rule:" "exactly one final line" '`VERDICT: PASS`' '`VERDICT: BLOCK`' "Do not write the word VERDICT anywhere else"; do
+    if [[ "$head_part" == *"$needle"* ]]; then
+      ok "gateway lane instructions contain the verdict rule: $needle"
+    else
+      fail "gateway lane instructions are missing the verdict rule fragment: $needle"
+    fi
+  done
+fi
+rm -f "$FAKE_DIR/capture" "$FAKE_DIR/args"
+set +e
+out="$(run_fake capture subscription -p "$MARK")"; rc=$?
+set -e
+if [[ ! -s "$FAKE_DIR/args" ]]; then
+  fail "subscription lane sent no ssh command to the fake ssh (exit $rc): $out"
+else
+  args_norm="$(tr -d '\\' < "$FAKE_DIR/args")"
+  for needle in "Verdict rule:" "exactly one final line" 'VERDICT: PASS' 'VERDICT: BLOCK'; do
+    if [[ "$args_norm" == *"$needle"* ]]; then
+      ok "subscription lane instructions contain the verdict rule: $needle"
+    else
+      fail "subscription lane instructions are missing the verdict rule fragment: $needle"
+    fi
+  done
+  if [[ "$args_norm" == *"$MARK"* ]]; then
+    fail "subscription lane put -p text in the instruction (system prompt) channel"
+  elif [[ -s "$FAKE_DIR/capture" && "$(cat "$FAKE_DIR/capture")" == *"$MARK"* ]]; then
+    ok "subscription lane -p text travels as data (stdin), never in the instructions"
+  else
+    fail "subscription lane -p text is missing from the transmitted data"
   fi
 fi
 
