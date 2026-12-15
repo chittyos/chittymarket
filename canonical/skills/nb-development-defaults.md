@@ -681,8 +681,12 @@ repository has an explicitly documented exception.
 ## Single Owner, One-Way Truth Flow (BINDING, 2026-12-10/15)
 
 - Every concern has exactly **one owner**; the rest is generated.
-  Truth flows one way: `ChittyID -> canon -> Market definitions -> registry
-  index -> dispatch`, and dispatch is the **only** writer of per-runtime copies.
+  Definition truth flows one way: `ChittyID -> canon -> Market definitions`,
+  and a Market release then follows the ChittyMarket AGENTS.md product
+  invariant in full — `deterministic projection/package -> static validation
+  -> runtime verification -> provenance/signing -> publish -> index/discovery`
+  — after which dispatch is the **only** writer of per-runtime copies.
+  A generated projection is never a source of canonical identity.
 - Reconcilers are read-only; retire them into CI gates. Never patch a runtime
   copy, never let a projection become a source of identity, and never create
   a parallel registry, database, or schema without explicit approval after
@@ -722,23 +726,29 @@ an MCP server because a skill exists, or an agent because a tool has steps.
   action on the same system before creating a new leaf. Session/cookie
   auth is a connector decision recorded in its CHARTER, never improvised.
 - **Agent (`chittyagents/`):** the only layer that may hold policy —
-  classification, duplicate detection, routing, approval gates. Canonical
-  pattern is **Push-to-Queue**: the agent judges, auto-approves unless
-  Duplicate or confidence < 0.80, urgency = classification, daily sweep,
-  backlog is mined, never killed.
+  classification, duplicate detection, routing, approval gates.
+  **Push-to-Queue [proposed — operator decision 2026-12-14, not yet shipped
+  in-tree]:** the agent judges incoming items and auto-approves *internal
+  triage/queueing only* unless Duplicate or confidence < 0.80, urgency =
+  classification, daily sweep, backlog is mined, never killed. It never
+  auto-approves an external communication, send, or any other surviving
+  approval gate in *Default Posture*.
 
-Canonical envelope for every channel: `channel, platform_thread_id,
-originator (ChittyID/principal), counterparty, direction, timestamp,
-provenance/evidence link, approval_state`. Durable state goes in the
-existing `agent-data` primitives (agent-tasks, agent-interactions,
-ledger-write) via `agent-core`/`agent-cf` kits — no new store per channel.
+**Channel envelope [proposed — not a shipped schema]:** `channel,
+platform_thread_id, originator (ChittyID/principal), counterparty,
+direction, timestamp, provenance/evidence link, approval_state`. Until
+it ships as code in a kit, no skill or Actor may claim it exists. Durable
+state goes in the existing `agent-data` primitives (agent-tasks,
+agent-interactions, ledger-write) via `agent-core`/`agent-cf` kits —
+no new store per channel.
 
 Channel grouping — one connector per credential boundary, not per surface:
 
 | Boundary | Surfaces | Route |
 |---|---|---|
-| Meta | Messenger, Instagram DMs, Threads DMs, WhatsApp Business | One Meta connector (Graph / WhatsApp Cloud API); three/four adapters |
-| Personal Meta / WhatsApp personal | Messenger/WhatsApp personal accounts | Separate cookie/session connector; in-platform sends only, verified in-thread |
+| Meta Page/IG | Messenger, Instagram DMs | One Graph connector (Page token: `pages_messaging` / `instagram_manage_messages`); two adapters. Threads DMs are **excluded**: the Threads API has no messaging endpoint — in-app only, no adapter until an API ships |
+| WhatsApp Business | WhatsApp Business | **Separate** connector: WhatsApp Cloud API has its own credential boundary (system-user token + phone-number ID + WABA, separate webhook) |
+| Personal accounts | Messenger personal, WhatsApp personal | Separate connectors per auth model — Messenger web: cookie/session; WhatsApp personal: QR-paired linked-device session (not cookies). In-platform sends only, verified in-thread |
 | Apple | iMessage | Local-only execution on a signed-in Mac host; never pinned to the operator's personal, sleeping machine as standing infra |
 | Telephony | SMS, MMS | One telephony connector per provider/number set (e.g. Quo for business lines); MMS is a media variant of the same adapter, not a new connector |
 | AI peers | Claude, ChatGPT, Grok | **Peer adapters, not messaging connectors:** API where available, otherwise a governed browser session via chittyclaw. Send the verbatim record, not a summary; scope to the correct project/workspace. An unverified peer (e.g. Grokbot, access unproven) is read-only/untrusted until its identity and access are verified |
