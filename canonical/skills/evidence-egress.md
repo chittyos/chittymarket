@@ -99,7 +99,7 @@ INDEX → CHECK → DRIVE → REPORT. Read-only.
 | `skip_empty` | zero-byte file |
 | `skip_dotfile` | hidden file (.DS_Store, .git/*, etc.) |
 
-INGEST, MOVE, DELETE are **separate explicit subcommands** — not run by the audit.
+INGEST, MOVE, DELETE are separate steps, not run by the audit — ingest via the `pipeline-submit` skill; move/delete are performed outside this skill, after review.
 
 ## Triggers
 
