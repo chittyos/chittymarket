@@ -52,7 +52,7 @@
     {
       "name": "chittymarket-manager",
       "description": "Artifact marketplace manager — list, enable, disable, sync, and toggle install modes for all ChittyOS Claude Code artifacts",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "source": "./plugins/chittymarket-manager",
       "strict": false,
       "category": "ecosystem",
@@ -112,7 +112,7 @@
     {
       "name": "chittyos-legal",
       "description": "Legal case management — the Legal Operating Defaults constitution and a paralegal/law-clerk/forensic-analyst support agent for counsel, plus evidence fact governance, dispute tracking, court docket monitoring, and evidence collection pipeline",
-      "version": "1.3.2",
+      "version": "1.3.3",
       "source": "./plugins/chittyos-legal",
       "strict": false,
       "category": "legal",

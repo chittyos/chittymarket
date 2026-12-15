@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# Guard for #281: the same defect class #239 fixed for chitty-autonomy —
+# canonical skill body prose referencing the skill's own bundled scripts /
+# assets via a ~/.claude/skills/<name>/ install path, which is forbidden
+# (centralized registration) and does not exist on operator hosts. The
+# scripts ship inside the owning plugin, so the correct reference is
+# plugin-root-relative: ${CLAUDE_PLUGIN_ROOT}/skills/<name>/...
+#
+# Per-reference verification done for this gate (not blind substitution):
+#   evidence-egress (plugin chittyos-legal): the claude-code projection
+#     ships skills/evidence-egress/scripts/{discover,audit,report}.sh and
+#     assets/config.json. Its scripts derive SKILL_DIR from their own
+#     location and set STATE_FILE="${SKILL_DIR}/assets/state.json"
+#     (scripts/lib.sh), so the State line's assets/state.json is also a
+#     bundled-asset path in the plugin layout, not a ~/.claude path.
+#   market (plugin chittymarket-manager): the claude-code projection
+#     ships skills/market/market.sh next to its SKILL.md.
+#   Codex projections of both skills carry SKILL.md only — the reference
+#     is inert there until #213 projects executables; that is pre-existing
+#     and not a regression (the old path resolved nowhere).
+#
+# Deliberately NOT pinned as forbidden:
+#   - market.md's source_links entry `local://~/.claude/skills/market`
+#     (frontmatter source link, the warn-only class left by #239), and
+#   - market.md Key File Paths `~/.claude/skills/<id>/SKILL.md`, which
+#     describes the managed local install layout that market.sh itself
+#     reads (SKILLS_DIR="$HOME/.claude/skills" in market.sh) for arbitrary
+#     artifact ids — not this skill's bundled script.
+#   The forbidden patterns below are therefore scoped to each skill's own
+#   name (…/skills/evidence-egress/ and …/skills/market/), never the
+#   generic …/skills/ prefix.
+#
+# Why no existing gate caught it: check-source-freshness.sh resolves
+# source_links only, and the dispatch audit proves canonical ==
+# projection. The bad paths were canonical body prose, faithfully
+# projected — both gates green while the instructions pointed at paths
+# that cannot exist.
+#
+# Checks (per skill):
+#   T1 TEXT. The canonical skill references none of its own bundled
+#      scripts/assets via a ~/.claude/skills/<name>/ path in any spelling
+#      (~, $HOME, ${HOME}), and does reference each via
+#      ${CLAUDE_PLUGIN_ROOT}/skills/<name>/...
+#   T2 EXISTENCE. Each referenced script exists and is executable in the
+#      claude-code plugin projection.
+#   T3 PROJECTION. No file under the owning plugin references the
+#      forbidden ~/.claude/skills/<name>/ path in any spelling.
+set -euo pipefail
+ROOT="${FORBIDDEN_PATHS_TEST_ROOT:-$(cd "$(dirname "$0")/../.." && pwd)}"
+
+FAILS=0
+ok()   { echo "ok   - $1"; }
+fail() { echo "FAIL - $1"; FAILS=$((FAILS + 1)); }
+
+# Forbidden-path patterns cover all spellings of the home directory:
+# ~/.claude/skills/, $HOME/.claude/skills/, ${HOME}/.claude/skills/ —
+# scoped per skill to its own bundled paths.
+check_skill() {
+  local label="$1" canon="$2" plugin_dir="$3" skill="$4"; shift 4
+  local ref forbidden
+  forbidden="(~|\\\$HOME|\\\$\\{HOME\\})/\\.claude/skills/$skill/"
+
+  [[ -f "$canon" ]] || { fail "$label: canonical skill not found: $canon"; return; }
+  if grep -qE "$forbidden" "$canon"; then
+    fail "$label: $(basename "$canon") references a forbidden ~/.claude/skills/$skill/ path (any spelling)"
+  else
+    ok "$label: $(basename "$canon") has no ~/.claude/skills/$skill/ reference (any spelling)"
+  fi
+
+  local rel
+  for rel in "$@"; do
+    ref="\${CLAUDE_PLUGIN_ROOT}/skills/$skill/$rel"
+    if grep -qF "$ref" "$canon"; then
+      ok "$label: $(basename "$canon") references $rel via CLAUDE_PLUGIN_ROOT"
+    else
+      fail "$label: $(basename "$canon") does not reference $ref"
+    fi
+    if [[ -x "$plugin_dir/skills/$skill/$rel" ]]; then
+      ok "$label: $rel exists and is executable in the plugin projection"
+    else
+      fail "$label: $rel missing or not executable: $plugin_dir/skills/$skill/$rel"
+    fi
+  done
+
+  if grep -rqE "$forbidden" "$plugin_dir/" 2>/dev/null; then
+    fail "$label: a $plugin_dir projection still references ~/.claude/skills/$skill/ (any spelling)"
+  else
+    ok "$label: no projection references ~/.claude/skills/$skill/ (any spelling)"
+  fi
+}
+
+check_skill "evidence-egress" \
+  "$ROOT/canonical/skills/evidence-egress.md" \
+  "$ROOT/plugins/chittyos-legal" \
+  "evidence-egress" \
+  "scripts/discover.sh" "scripts/audit.sh" "scripts/report.sh"
+
+# evidence-egress State line: assets/state.json is derived by the scripts
+# themselves from their own location (lib.sh STATE_FILE), so it must carry
+# the plugin-root form too — pinned separately since it is not a script.
+EG_CANON="$ROOT/canonical/skills/evidence-egress.md"
+if grep -qF '${CLAUDE_PLUGIN_ROOT}/skills/evidence-egress/assets/state.json' "$EG_CANON"; then
+  ok "evidence-egress: state.json referenced via CLAUDE_PLUGIN_ROOT (matches lib.sh SKILL_DIR derivation)"
+else
+  fail "evidence-egress: state.json not referenced via CLAUDE_PLUGIN_ROOT in $(basename "$EG_CANON")"
+fi
+
+check_skill "market" \
+  "$ROOT/canonical/skills/market.md" \
+  "$ROOT/plugins/chittymarket-manager" \
+  "market" \
+  "market.sh"
+
+[[ "$FAILS" -eq 0 ]] || { echo "$FAILS check(s) failed" >&2; exit 1; }
+echo "All forbidden skills-path checks passed (#281)"
