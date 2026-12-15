@@ -59,6 +59,12 @@ jobs:
       - name: lint-plugins pipefail regression tests (#233)
         run: bash scripts/tests/test-lint-plugins-pipefail.sh
 
+      # #277: lint-plugins.sh Section 8b must not feed its collision loop
+      # with a pipeline (subshell loses the ERRORS increments, so a name
+      # collision printed ERROR but exited 0). Before lint, same as #233.
+      - name: lint-plugins section-8b regression tests (#277)
+        run: bash scripts/tests/test-lint-plugins-section8b.sh
+
       # 1. Plugin lint: every plugin has a valid .claude-plugin/plugin.json,
       #    dependencies resolve, hook configs parse, profiles.json validates.
       - name: scripts/lint-plugins.sh
