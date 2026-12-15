@@ -1,8 +1,8 @@
 {
-  "canonical_sha": "0fc6096d5779fecc747f8c0410d4cdf3cefde4f0",
+  "canonical_sha": "5fbf2db4a93448e993c1619fa28a9ddf1bbcf740",
   "dispatch": {
-    "canonical_sha": "0fc6096d5779fecc747f8c0410d4cdf3cefde4f0",
-    "projected_at": "2026-12-15T00:33:13Z",
+    "canonical_sha": "5fbf2db4a93448e993c1619fa28a9ddf1bbcf740",
+    "projected_at": "2026-12-15T01:04:32Z",
     "status": "projected",
     "targets": {
       "claude-code": "0689e9f883ca0a8199f9283c8fe2b1983434228c"

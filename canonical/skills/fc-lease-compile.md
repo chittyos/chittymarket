@@ -108,9 +108,6 @@ overlay:
     - claude_code
     - codex
   source_links:
-    - https://github.com/furnished-condos/ChittyPro-Compile/pull/2
-    - https://github.com/furnished-condos/ChittyPro-Compile/tree/main
-    - https://github.com/furnished-condos/ChittyPro-Compile/tree/main
     - local://plugins/furnished-condos/skills/fc-lease-compile
 ---
 

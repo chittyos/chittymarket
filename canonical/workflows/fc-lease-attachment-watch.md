@@ -63,7 +63,6 @@ overlay:
   compatible_channels:
     - claude_code
   source_links:
-    - https://github.com/furnished-condos/ChittyPro-Compile/blob/main/scripts/check_attachments.py
     - local://plugins/furnished-condos/workflows/fc-lease-attachment-watch.js
 ---
 

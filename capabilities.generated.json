@@ -12058,9 +12058,6 @@
         "codex"
       ],
       "source_links": [
-        "https://github.com/furnished-condos/ChittyPro-Compile/pull/2",
-        "https://github.com/furnished-condos/ChittyPro-Compile/tree/main",
-        "https://github.com/furnished-condos/ChittyPro-Compile/tree/main",
         "local://plugins/furnished-condos/skills/fc-lease-compile"
       ],
       "phase0_audit": {
@@ -12074,7 +12071,7 @@
       "deprecated_aliases": [],
       "visibility": "recommended",
       "provenance": {
-        "content_hash": "sha256:e78dd0618a73b2682f60f31c4de81ed0e2a7d97e724e59affc1b4fa6737d97e2",
+        "content_hash": "sha256:dfd6d062fd170d901d7b7645e8c56ded9a7a190f4e25defdd74893d9aa668ef8",
         "canonicalization": "json-sorted-compact",
         "hash_covers": "record-excluding-provenance",
         "schema_ref": "chittycanon://core/services/chittymarket#section-16",
@@ -12132,7 +12129,6 @@
         "claude_code"
       ],
       "source_links": [
-        "https://github.com/furnished-condos/ChittyPro-Compile/blob/main/scripts/check_attachments.py",
         "local://plugins/furnished-condos/workflows/fc-lease-attachment-watch.js"
       ],
       "phase0_audit": {
@@ -12146,7 +12142,7 @@
       "deprecated_aliases": [],
       "visibility": "advanced",
       "provenance": {
-        "content_hash": "sha256:5ec75b274399c15533f127bad97833db21f81c9faeaf532ced5cf6e2486a8a31",
+        "content_hash": "sha256:e7f0160454d906319cd105ac4e3a1d1331da36d6ed286997a412fc3d6ec32b51",
         "canonicalization": "json-sorted-compact",
         "hash_covers": "record-excluding-provenance",
         "schema_ref": "chittycanon://core/services/chittymarket#section-16",
@@ -12157,7 +12153,7 @@
     }
   ],
   "overlay_provenance": {
-    "aggregate_hash": "sha256:deb7c205b329ae248693b3f0df1ef2f89984ed10c9dff25792d8526dfd4cef24",
+    "aggregate_hash": "sha256:6f591dd81c4817f92821b0203589d50c6840540f2538135c834e22e89e8f5272",
     "record_count": 154,
     "canonicalization": "json-sorted-compact",
     "hash_alg": "sha256",
