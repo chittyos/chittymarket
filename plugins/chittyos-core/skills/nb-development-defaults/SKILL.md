@@ -654,7 +654,7 @@ an MCP server because a skill exists, or an agent because a tool has steps.
   no policy, no classification, no send decision.
 - **Adapter:** stateless protocol translation under the **ch1tty umbrella**
   (never a raw-backend bypass). Normalizes a platform's events into the
-  canonical envelope and back; owns no durable store of its own.
+  proposed channel envelope (below) and back; owns no durable store of its own.
 - **Actor (`chittyactors/`, `create-actor` skill):** bounded, policy-free
   executor (Python/Docker/Apify, `chittysdks/actor-base`). One platform +
   one credential boundary per Actor; extend an existing Actor for another
