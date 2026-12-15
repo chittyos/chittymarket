@@ -5,8 +5,8 @@
   "description": "Capabilities grouped by execution context cost",
   "counts": {
     "high": 12,
-    "low": 46,
-    "medium": 94
+    "low": 47,
+    "medium": 95
   },
   "groups": {
     "high": [
@@ -170,6 +170,14 @@
         "group": "legal",
         "execution_class": "@chitty/connectors",
         "visibility": "recommended",
+        "group_assignment_source": "override"
+      },
+      {
+        "id": "chittycanon://capability/workspace/fc-lease-attachment-watch",
+        "name": "FC lease attachment watcher (weekly drift loop)",
+        "group": "workspace",
+        "execution_class": "@chitty/ambient",
+        "visibility": "advanced",
         "group_assignment_source": "override"
       },
       {
@@ -739,6 +747,14 @@
         "name": "Document Intake Checks",
         "group": "legal",
         "execution_class": "@chitty/reasoning",
+        "visibility": "recommended",
+        "group_assignment_source": "override"
+      },
+      {
+        "id": "chittycanon://capability/workspace/fc-lease-compile",
+        "name": "FC Lease Compile — Illinois / Chicago execution package",
+        "group": "workspace",
+        "execution_class": "@chitty/workspace",
         "visibility": "recommended",
         "group_assignment_source": "override"
       },

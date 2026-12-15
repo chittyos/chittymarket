@@ -4,10 +4,10 @@
   "view": "by-authority",
   "description": "Capabilities grouped by required authority scope",
   "counts": {
-    "no_last_case_fallback": 6,
+    "no_last_case_fallback": 7,
     "non_repudiation_required": 11,
     "requires_case": 6,
-    "requires_chittyid_only (default)": 116,
+    "requires_chittyid_only (default)": 117,
     "requires_deploy_authority": 12,
     "requires_governance_authority": 16
   },
@@ -42,6 +42,14 @@
         "name": "Evidence to Filing",
         "group": "legal",
         "execution_class": "@chitty/reasoning",
+        "visibility": "recommended",
+        "group_assignment_source": "override"
+      },
+      {
+        "id": "chittycanon://capability/workspace/fc-lease-compile",
+        "name": "FC Lease Compile — Illinois / Chicago execution package",
+        "group": "workspace",
+        "execution_class": "@chitty/workspace",
         "visibility": "recommended",
         "group_assignment_source": "override"
       },
@@ -441,6 +449,14 @@
         "group": "legal",
         "execution_class": "@chitty/connectors",
         "visibility": "recommended",
+        "group_assignment_source": "override"
+      },
+      {
+        "id": "chittycanon://capability/workspace/fc-lease-attachment-watch",
+        "name": "FC lease attachment watcher (weekly drift loop)",
+        "group": "workspace",
+        "execution_class": "@chitty/ambient",
+        "visibility": "advanced",
         "group_assignment_source": "override"
       },
       {
