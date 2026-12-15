@@ -53,15 +53,16 @@ jobs:
       - name: Ensure scripts are executable
         run: chmod +x scripts/*.sh
 
+      # #233: lint-plugins.sh under pipefail must never pipe into grep -q
+      # (SIGPIPE flips a matching check to failed, intermittently). Runs
+      # before the lint step so both signals report when lint itself fails.
+      - name: lint-plugins pipefail regression tests (#233)
+        run: bash scripts/tests/test-lint-plugins-pipefail.sh
+
       # 1. Plugin lint: every plugin has a valid .claude-plugin/plugin.json,
       #    dependencies resolve, hook configs parse, profiles.json validates.
       - name: scripts/lint-plugins.sh
         run: bash scripts/lint-plugins.sh
-
-      # #233: lint-plugins.sh under pipefail must never pipe into grep -q
-      # (SIGPIPE flips a matching check to failed, intermittently).
-      - name: lint-plugins pipefail regression tests (#233)
-        run: bash scripts/tests/test-lint-plugins-pipefail.sh
 
       - name: OpenAI workspace marketplace validation
         run: python3 scripts/validate-openai-workspace.py

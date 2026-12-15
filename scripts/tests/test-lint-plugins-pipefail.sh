@@ -8,9 +8,17 @@
 #
 # Checks, in order of strength:
 #   T1 TEXT (deterministic). No non-comment line of lint-plugins.sh pipes
-#      into grep -q, and the two frontmatter field checks use here-strings.
-#      This is the anti-reintroduction gate: the runtime flake is a scheduling
-#      race, so a behaviour-only test cannot be trusted to catch a revert.
+#      into a quiet grep, and the two frontmatter field checks use
+#      here-strings. "Quiet" covers every spelling of the early-exit flag:
+#      a short-flag cluster containing q (-q, -qE, -qx, -nq, ...), the long
+#      flags --quiet / --silent, via either pipe operator (| or bash's |&),
+#      and split across lines (trailing backslash, or a newline right after
+#      the pipe — bash continues a pipeline there). The scan therefore runs
+#      on a comment-stripped, continuation-joined copy of the script and
+#      parses the grep invocation's leading option tokens instead of
+#      matching one literal spelling. This is the anti-reintroduction gate:
+#      the runtime flake is a scheduling race, so a behaviour-only test
+#      cannot be trusted to catch a revert.
 #   T2 RUNTIME (positive). The real lint script, copied into a minimal
 #      fixture tree whose one SKILL.md has valid frontmatter, passes 25/25
 #      runs and never prints "frontmatter missing fields".
@@ -26,12 +34,56 @@ FAILS=0
 ok()   { echo "ok   - $1"; }
 fail() { echo "FAIL - $1"; FAILS=$((FAILS + 1)); }
 
-# --- T1: no pipe into grep -q; frontmatter checks are here-strings ------------
-piped="$(grep -nE '\|[[:space:]]*grep[[:space:]]+-[a-zA-Z]*q' "$LINT" | grep -vE '^[0-9]+:[[:space:]]*#' || true)"
+# --- T1: no pipe into a quiet grep; frontmatter checks are here-strings ------
+# One awk pass: drop full-line comments, join continuation lines (trailing
+# backslash, or a trailing | / |& — bash continues the pipeline on the next
+# line), then for each logical line look for a pipe operator feeding a grep
+# whose leading option tokens spell quiet (-q in any short-flag cluster, or
+# --quiet / --silent). "||" is masked first: it is shell OR, not a pipe, and
+# its second bar must not be mistaken for one. Option parsing stops at the
+# first non-option token (the pattern) or at "--".
+piped="$(awk '
+  function scan(line,   s, rest, tail, n, toks, i, tok) {
+    s = line
+    gsub(/\|\|/, "  ", s)
+    rest = s
+    while (match(rest, /[|]&?[[:space:]]*grep[[:space:]]/)) {
+      tail = substr(rest, RSTART + RLENGTH)
+      sub(/^[[:space:]]+/, "", tail)
+      n = split(tail, toks, /[[:space:]]+/)
+      for (i = 1; i <= n; i++) {
+        tok = toks[i]
+        if (tok == "--") break
+        if (tok ~ /^--[a-zA-Z-]+$/) {
+          if (tok == "--quiet" || tok == "--silent") { print line; return }
+          continue
+        }
+        if (tok ~ /^-[a-zA-Z0-9]+$/) {
+          if (index(tok, "q") > 0) { print line; return }
+          continue
+        }
+        break
+      }
+      rest = substr(rest, RSTART + 1)
+    }
+  }
+  /^[[:space:]]*#/ { next }
+  {
+    buf = buf $0
+    if (buf ~ /\\[[:space:]]*$/ || buf ~ /[|]&?[[:space:]]*$/) {
+      sub(/\\[[:space:]]*$/, "", buf)
+      buf = buf " "
+      next
+    }
+    scan(buf)
+    buf = ""
+  }
+  END { if (buf != "") scan(buf) }
+' "$LINT")"
 if [[ -z "$piped" ]]; then
-  ok "no pipeline feeds grep -q in lint-plugins.sh"
+  ok "no pipeline feeds a quiet grep in lint-plugins.sh"
 else
-  fail "pipeline(s) into grep -q reintroduced (pipefail + SIGPIPE race, #233): $piped"
+  fail "pipeline(s) into a quiet grep reintroduced (pipefail + SIGPIPE race, #233): $piped"
 fi
 
 for field in name description; do
