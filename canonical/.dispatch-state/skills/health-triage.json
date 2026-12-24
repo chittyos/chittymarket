@@ -1,0 +1,24 @@
+{
+  "canonical_sha": "91b24bc877b7864b22f10455b2efc0da9ce7e57d",
+  "dispatch": {
+    "canonical_sha": "91b24bc877b7864b22f10455b2efc0da9ce7e57d",
+    "projected_at": "2026-12-24T14:47:05Z",
+    "status": "projected",
+    "targets": {}
+  },
+  "targets": {},
+  "verification": {
+    "projection": {
+      "findings": [],
+      "method": "dispatch-audit",
+      "status": "pending",
+      "verified_at": null
+    },
+    "runtime": {
+      "method": null,
+      "status": "not_run",
+      "targets": {},
+      "verified_at": null
+    }
+  }
+}
