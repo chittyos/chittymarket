@@ -42,10 +42,10 @@ Read each source at use time. Do not cache a roster here. If two sources disagre
 | Source class | Where it is resolved |
 |---|---|
 | Plan of record | `docs/architecture/chittyagent-fabric.md`, `docs/canon/agent-roles.md`, and `docs/canon/agent-discovery-api.md` in the repository those paths belong to. These documents name routes and the tasks role. They are not themselves health findings. |
-| Canonical registry | The registry host and the agent discovery route named by `docs/canon/agent-discovery-api.md`. When that route is absent, also read the catalog route the registry skill names, and record both results. Last-known `health`, `status`, `last_health_check`, and `last_health_error` live on the catalog records that carry those fields. |
+| Canonical registry | The registry host and the agent discovery route named by `docs/canon/agent-discovery-api.md`. When that route is absent, also read the catalog route the registry skill names, and record both results. The registry skill names two record shapes. Read that skill at use time. A top-level `health` value is last-known status only on the shape that skill says carries a status. On the other shape, `endpoints.health` is a path string, not a status. Join that path to the record's `url` or `hostname` and fetch it. Do not treat the path string as healthy or unhealthy. |
 | Service health skill | `canonical/skills/chitty-health.md`. Its service table is not copied. |
 | Platform health worker | The monitor actor directory in the repository the Fabric document places executable actors in, plus the portal record Market keeps for that worker. The platform list inside a ping route is not copied. |
-| Fleet caretaker | `canonical/agents/chittyagent-serv.md` and the serv actor charter in the repository the Fabric document places executable actors in. Fleet health here is node reachability and liveness. Address drift and cluster-membership findings stay with the caretaker unless that caretaker classifies the finding as a health failure. |
+| Fleet caretaker | `canonical/agents/chittyagent-serv.md` and the serv actor charter in the repository the Fabric document places executable actors in. Fleet health here is node reachability and liveness only. Address drift, raft, Serf, client registration, uptime comparison, and config drift stay with the caretaker. This method does not file those findings. |
 | Scheduled health check | The Health Check job on the scheduled workflow the entity repository names for that check. |
 | Binding drift audits | The Binding Drift Audit workflows in that same repository, and the audit script those workflows run. |
 
@@ -57,7 +57,7 @@ One classified health failure is one task row. The row names the sources that re
 
 A finding is a classified health failure when a source that owns that read reports the worker, the service, or the node as unhealthy, down, unreachable, or an equivalent failure that source defines, and the failure is not one of the non-health classes below.
 
-Connection refused, DNS failure, timeout, and a 5xx from the target are health failures when the health skill or another owning read classifies them that way. A probe that never reached the target because of Access or a credential is not.
+Connection refused, DNS failure, timeout, and a 5xx from the target are health failures when the health skill or another owning read classifies them that way. A probe that never reached the target because of Access or a credential is not. The health skill's `jq -r '.status // "DOWN"'` line is not a classifier for this method. A body with no `.status` is `Unknown` until the HTTP status, redirect target, and Access class are read. An Access login page is not `DOWN`.
 
 These classes are not health failures. Do not file a health task row, and do not file a drift task row, for them:
 
@@ -65,9 +65,9 @@ These classes are not health failures. Do not file a health task row, and do not
 - a registry record whose `health` is `unverifiable`, `excluded`, or `unknown`
 - a Binding Drift Audit whose script exits with the fetch-or-config failure that script defines, including HTTP 401 from the Cloudflare API
 - a scheduled Health Check whose own fail step attributes the status to Access or to a missing response from the runner, rather than to the worker
-- a fleet caretaker MCP read that failed because a dependency was unbound, or because that MCP surface itself returned 401 or 503 for a missing or wrong bearer. A 503 from a node or data-plane after the caretaker is bound is not this class.
+- a fleet caretaker MCP read whose own charter says the surface returns 503 when unbound or 401 on a wrong bearer, and the response matches that charter. Any other 503 is not this class. If the reason cannot be read, the class is `Unknown`.
 
-A registry record that carries last-known health fields is read from those fields. A record that does not carry them is not treated as healthy. Fetch the health path that record names, when it names one. If the record names no health path, that record's health is `Unknown`.
+A registry record whose top-level `health` is a last-known status is read from that status. A record whose `endpoints.health` is a path is not given a status from that path. Fetch the joined URL. If neither a last-known status nor a fetchable health path is present, that record's health is `Unknown`. A missing status is not healthy.
 
 A Binding Drift Audit that exits with the drift code that script defines is binding drift, not a health failure. This method does not file that row. The audit workflow already owns that finding.
 
@@ -87,10 +87,10 @@ Disposition: branch of the existing health reads. No new agent and no new worker
 
 | Source | What is kept | What is left out |
 |---|---|---|
-| Registry catalog health fields | Last-known health, last check, and last error on records that carry those fields. For a record that does not carry those fields, the health path that record names, fetched at use time. | Treating `unverifiable`, `excluded`, or `unknown` as a health failure. Treating a missing health field as healthy. Writing the registry. |
-| `canonical/skills/chitty-health.md` | The `/health` read and the status interpretation that skill already states, including connection refused, DNS failure, timeout, and worker 5xx. | The hardcoded service table. Deploy and wrangler troubleshooting. Filing nothing is the gap this method fills. |
+| Registry catalog health fields | Last-known status on the record shape the registry skill says carries a status. On the other shape, fetch the `endpoints.health` path joined to `url` or `hostname`. | Treating `unverifiable`, `excluded`, or `unknown` as a health failure. Treating a path string, or a missing status, as healthy. Writing the registry. |
+| `canonical/skills/chitty-health.md` | The `/health` read, and the status table rows for connection refused, DNS failure, timeout, and worker 5xx. | The hardcoded service table. Deploy and wrangler troubleshooting. The `.status // "DOWN"` shortcut. Filing nothing is the gap this method fills. |
 | Monitor worker health read | The ping route the worker source names, which returns a status and an HTTP code. | The kill-switch write. The portal inventory registers kill-switch tools. The agent class registers those same kill-switch tools. `src/tools.ts` still defines `get_health_status`, and that function collapses every non-200 to `error`, including Access. The manifest tool list is empty. All of those readings stand. This method does not treat the collapsed `error` as a health failure. The platform list is not copied. |
-| `chittyagent-serv` | The fleet health read: node reachability and liveness. | Remediation, node mutation, address-drift and cluster-membership findings that the caretaker does not classify as health failures, and the Market definition's write verbs. The Market definition remediates within policy. The actor charter is read-only. Both readings stand. This method keeps the health read. |
+| `chittyagent-serv` | The fleet health read: node reachability and liveness. | Remediation, node mutation, address drift, raft, Serf, client registration, uptime comparison, config drift, and the Market definition's write verbs. The Market definition remediates within policy. The actor charter is read-only. Both readings stand. This method keeps the reachability and liveness read. |
 | Scheduled Health Check | The probe result and the fail step that already separates Access from the worker. | Treating that job's failure as proof the worker is down. |
 | Binding Drift Audit | The distinction the audit script and workflow already make: fetch failure is not drift. | Filing a health row, or a drift row, for a fetch failure. |
 | `chittyos-compliance` monitor mode | Nothing beyond the same `/health` read. | Compliance certification. |
@@ -108,8 +108,8 @@ Resolve the collaborator and any binding at use time. Binding names only. Discov
 
 | Canon role | What this method may do | Binding |
 |---|---|---|
-| Registry read | Read what is already registered, including last-known health fields and, when those fields are absent, the health path the record names. | `Unknown` |
-| GitHub read | Read the organization the plan of record names, including the scheduled Health Check and Binding Drift Audit results. Legal-only and evidence trees contribute names only. | `Unknown` |
+| Registry read | Read what is already registered. Use a last-known status only on the record shape the registry skill says carries one. Otherwise fetch the health path that skill says to fetch. | `Unknown` |
+| GitHub read | Read the entity repository workflows this skill names, and the organization the plan of record names only for those workflow results. Legal-only and evidence trees contribute names only. | `Unknown` |
 | Health read | Read the health skill, the monitor health read, the fleet caretaker read, and a live `/health` when a source names one. Do not call a kill switch, a deploy, or a fleet mutation. | `Unknown` |
 | Tasks | File one task row per classified health failure on the tasks role the Fabric document names (`chittycanon://core/services/chittyagent-tasks`). Do not invent an assignee. | `Unknown` |
 
