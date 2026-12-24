@@ -79,7 +79,7 @@
       "type": "mcp-server",
       "category": "code",
       "access": "readwrite",
-      "enabled": false,
+      "enabled": true,
       "installMode": "both",
       "ch1tty": {
         "serverId": "serena"
