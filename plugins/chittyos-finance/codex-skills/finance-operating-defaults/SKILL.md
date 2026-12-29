@@ -3,23 +3,6 @@ name: finance-operating-defaults
 description: |
   Finance Operating Constitution — books only. The default operating posture for bookkeeping, chart-of-accounts, classification, reconciliation, and financial-write work, across every runtime (Claude, ChatGPT, Codex, ChittyOS agents). Load it whenever the work touches a chart of accounts, a ledger, a classification, a reconciliation, a tax-form derivation, or any write to a financial datastore — including when the request sounds trivial ("just fix that one account", "reseed the chart", "mark it deductible"). It governs HOW books work is conducted: the document is authoritative over the projection, a plan is not a write, never hand-write apply SQL, partial state is the default failure, reconcile by digest, tax semantics are separable from structure, production writes are operator-gated, trust path L0–L4, rollups hold no transactions, state the gaps, mutation-test every guard, and finance stores persist only sourced actuals. It carries no entity facts and never will — no ownership percentages, no account numbers, no balances. The moment a financial figure is filed or asserted in a matter, it hands off to `legal-operating-defaults`.
 canon_uri: chittycanon://core/services/chittymarket#skills/finance-operating-defaults
-rules:
-- id: finance-operating-defaults.13
-  inherits:
-  - core-operating-defaults
-  - startup-mode
-  required_fields:
-  - source_identity
-  - source_recorded
-  - missing_value
-  - sandbox_isolation
-  - sandbox_destroyed
-  - destruction_verified
-  - destruction_recorded
-  - discovered_location
-  - downstream_readers
-  enforcement_point: finance-write-chokepoint
-  enforcement_status: not_built
 ---
 
 # Finance Operating Defaults
@@ -190,17 +173,19 @@ A guard that has never been seen to fail is decoration.
 
 ## 13. Apply the estate-wide no-fake-data rule to books work
 
-The general rule is owned by `core-operating-defaults`. This section does not restate it.
-It applies that rule to finance stores, importers, seeds, and tests. The estate-wide text
-is proposed in the companion core draft; until that amendment is ratified, existing
-coverage remains `core-operating-defaults` §1 (evidence first; missing evidence is
-Unknown) and `startup-mode` "What startup mode does NOT override" item 2 (the No-Mocks
+The general rules are owned by `core-operating-defaults`: `COD-OP-09` (no fake data),
+`COD-OP-10` (real numbers), and `COD-OP-11` (live-source reference). This section does
+not restate them. It applies them to finance stores, importers, seeds, and tests. Those
+core IDs are proposed in draft PR 294 and are not ratified. Until that amendment lands,
+existing coverage remains `core-operating-defaults` §1 (evidence first; missing evidence
+is Unknown) and `startup-mode` "What startup mode does NOT override" item 2 (the No-Mocks
 rule is binding and independent). This skill specializes those controls for books work
 and does not weaken them.
 
-The structured record for this section is `rules[].id: finance-operating-defaults.13` in
-this document's frontmatter. `enforcement_status: not_built` is the current fact: no
-write-time gate yet refuses an unsourced or mock finance write.
+The structured record for this section is `overlay.operating_principle_rules`, rule
+`FOD-OP-13`, inheriting `COD-OP-09` through `COD-OP-11`. Every enforcement point on that
+record is `not_enforced`: no write-time gate yet refuses an unsourced or mock finance
+write.
 
 - **No mock data table is saved** in any finance database, schema, branch, spreadsheet,
   or document. Anything that is not real is not persisted. Convenience, examples, demos,
