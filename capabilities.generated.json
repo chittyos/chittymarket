@@ -8834,11 +8834,11 @@
       "capability_id": "chittycanon://capability/finance/finance-operating-defaults",
       "legacy_id": "skill-finance-operating-defaults",
       "name": "Finance Operating Defaults",
-      "description": "Finance Operating Constitution — books only. The default operating posture for bookkeeping, chart-of-accounts, classification, reconciliation, and financial-write work, across every runtime (Claude, ChatGPT, Codex, ChittyOS agents). Load it whenever the work touches a chart of accounts, a ledger, a classification, a reconciliation, a tax-form derivation, or any write to a financial datastore — including when the request sounds trivial (\"just fix that one account\", \"reseed the chart\", \"mark it deductible\"). It governs HOW books work is conducted: the document is authoritative over the projection, a plan is not a write, never hand-write apply SQL, partial state is the default failure, reconcile by digest, tax semantics are separable from structure, production writes are operator-gated, trust path L0–L4, rollups hold no transactions, state the gaps, mutation-test every guard. It carries no entity facts and never will — no ownership percentages, no account numbers, no balances. The moment a financial figure is filed or asserted in a matter, it hands off to `legal-operating-defaults`.",
+      "description": "Finance Operating Constitution — books only. The default operating posture for bookkeeping, chart-of-accounts, classification, reconciliation, and financial-write work, across every runtime (Claude, ChatGPT, Codex, ChittyOS agents). Load it whenever the work touches a chart of accounts, a ledger, a classification, a reconciliation, a tax-form derivation, or any write to a financial datastore — including when the request sounds trivial (\"just fix that one account\", \"reseed the chart\", \"mark it deductible\"). It governs HOW books work is conducted: the document is authoritative over the projection, a plan is not a write, never hand-write apply SQL, partial state is the default failure, reconcile by digest, tax semantics are separable from structure, production writes are operator-gated, trust path L0–L4, rollups hold no transactions, state the gaps, mutation-test every guard, and finance stores persist only sourced actuals. It carries no entity facts and never will — no ownership percentages, no account numbers, no balances. The moment a financial figure is filed or asserted in a matter, it hands off to `legal-operating-defaults`.",
       "capability_group": "finance",
       "group_assignment_source": "category",
       "execution_class": "@chitty/reasoning",
-      "canonical_version": "1.0.0",
+      "canonical_version": "1.1.0",
       "projection_version_policy": "inherit-canonical",
       "ontology": {
         "primary": [
@@ -8902,7 +8902,7 @@
       "deprecated_aliases": [],
       "visibility": "recommended",
       "provenance": {
-        "content_hash": "sha256:27f33052cced71f3316c1586c7279c81d5e14e3d79f599cfb80e64dd0cc52363",
+        "content_hash": "sha256:785901a37e05ecadcaa9a2bba8a7e0a5d8def8d869e1897cf000f0528b136b1e",
         "canonicalization": "json-sorted-compact",
         "hash_covers": "record-excluding-provenance",
         "schema_ref": "chittycanon://core/services/chittymarket#section-16",
@@ -12153,7 +12153,7 @@
     }
   ],
   "overlay_provenance": {
-    "aggregate_hash": "sha256:6f591dd81c4817f92821b0203589d50c6840540f2538135c834e22e89e8f5272",
+    "aggregate_hash": "sha256:c3f5356f57de92cf77628ebe8868b4c688811f2e2314c789549288ab0b87cefa",
     "record_count": 154,
     "canonicalization": "json-sorted-compact",
     "hash_alg": "sha256",
