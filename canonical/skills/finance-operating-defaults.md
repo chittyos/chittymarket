@@ -2,7 +2,7 @@
 name: finance-operating-defaults
 canon_uri: chittycanon://core/services/chittymarket#skills/finance-operating-defaults
 description: |
-  Finance Operating Constitution — books only. The default operating posture for bookkeeping, chart-of-accounts, classification, reconciliation, and financial-write work, across every runtime (Claude, ChatGPT, Codex, ChittyOS agents). Load it whenever the work touches a chart of accounts, a ledger, a classification, a reconciliation, a tax-form derivation, or any write to a financial datastore — including when the request sounds trivial ("just fix that one account", "reseed the chart", "mark it deductible"). It governs HOW books work is conducted: the document is authoritative over the projection, a plan is not a write, never hand-write apply SQL, partial state is the default failure, reconcile by digest, tax semantics are separable from structure, production writes are operator-gated, trust path L0–L4, rollups hold no transactions, state the gaps, mutation-test every guard. It carries no entity facts and never will — no ownership percentages, no account numbers, no balances. The moment a financial figure is filed or asserted in a matter, it hands off to `legal-operating-defaults`.
+  Finance Operating Constitution — books only. The default operating posture for bookkeeping, chart-of-accounts, classification, reconciliation, and financial-write work, across every runtime (Claude, ChatGPT, Codex, ChittyOS agents). Load it whenever the work touches a chart of accounts, a ledger, a classification, a reconciliation, a tax-form derivation, or any write to a financial datastore — including when the request sounds trivial ("just fix that one account", "reseed the chart", "mark it deductible"). It governs HOW books work is conducted: the document is authoritative over the projection, a plan is not a write, never hand-write apply SQL, partial state is the default failure, reconcile by digest, tax semantics are separable from structure, production writes are operator-gated, trust path L0–L4, rollups hold no transactions, state the gaps, mutation-test every guard, and finance stores persist only sourced actuals. It carries no entity facts and never will — no ownership percentages, no account numbers, no balances. The moment a financial figure is filed or asserted in a matter, it hands off to `legal-operating-defaults`.
 kind: skill
 plugin: chittyos-finance
 runtimes:
@@ -21,7 +21,7 @@ overlay:
   capability_group: "finance"
   group_assignment_source: "category"
   execution_class: "@chitty/reasoning"
-  canonical_version: "1.0.0"
+  canonical_version: "1.1.0"
   projection_version_policy: "inherit-canonical"
   ontology:
     primary:
@@ -73,6 +73,23 @@ overlay:
   - openclaw
   source_links:
   - local://canonical/skills/finance-operating-defaults.md
+rules:
+  - id: finance-operating-defaults.13
+    inherits:
+      - core-operating-defaults
+      - startup-mode
+    required_fields:
+      - source_identity
+      - source_recorded
+      - missing_value
+      - sandbox_isolation
+      - sandbox_destroyed
+      - destruction_verified
+      - destruction_recorded
+      - discovered_location
+      - downstream_readers
+    enforcement_point: finance-write-chokepoint
+    enforcement_status: not_built
 ---
 
 # Finance Operating Defaults
@@ -238,8 +255,57 @@ A guard that has never been seen to fail is decoration.
   what it guards and watch it fail.** Omit the column, post to the header, skip the audit row.
 - A passing test suite written alongside the guard proves internal consistency, not that the
   guard fires. The only evidence a guard works is having watched it reject something.
-- This applies to the guards in §§1, 3, 8, and 9 specifically — each one exists because
+- This applies to the guards in §§1, 3, 8, 9, and 13 specifically — each one exists because
   something slipped past an unverified check.
+
+## 13. Apply the estate-wide no-fake-data rule to books work
+
+The general rule is owned by `core-operating-defaults`. This section does not restate it.
+It applies that rule to finance stores, importers, seeds, and tests. The estate-wide text
+is proposed in the companion core draft; until that amendment is ratified, existing
+coverage remains `core-operating-defaults` §1 (evidence first; missing evidence is
+Unknown) and `startup-mode` "What startup mode does NOT override" item 2 (the No-Mocks
+rule is binding and independent). This skill specializes those controls for books work
+and does not weaken them.
+
+The structured record for this section is `rules[].id: finance-operating-defaults.13` in
+this document's frontmatter. `enforcement_status: not_built` is the current fact: no
+write-time gate yet refuses an unsourced or mock finance write.
+
+- **No mock data table is saved** in any finance database, schema, branch, spreadsheet,
+  or document. Anything that is not real is not persisted. Convenience, examples, demos,
+  and documentation are not exceptions. Staging stores and shared development stores are
+  finance stores for this rule.
+- **A number enters a finance data store only when it is an actual number from a real,
+  identifiable source** — a bank feed, a statement, a bill, a receipt, or another source
+  that can be named — and that source is recorded with the number (`source_identity`,
+  `source_recorded`). Otherwise the field stays empty or is marked Unknown
+  (`missing_value`). A missing value is never filled with a plausible one. An estimate is
+  never written as an actual.
+- **Posted ledger transactions and dated statement balances are records with a source.**
+  They are not hardcoded copies of a live figure. Never hardcode finance data that should
+  be referenced from its live source, especially values that move: balances, rates,
+  amounts due, account lists, and ownership.
+- **Importers and seeds write only what their source supplies.** A seed derived from the
+  governing document, including the chart of accounts with its parity assertion (§1, §3),
+  is not made-up data. A seed, importer, or spreadsheet that invents a row to make a load
+  succeed is.
+- **Tests that need data run only in an isolated, disposable sandbox** with no path to a
+  real or shared store and no production credentials (`sandbox_isolation`). Test values
+  are generated at run time inside that sandbox and are never committed or persisted.
+  The sandbox is destroyed immediately after the test, including when the test fails, and
+  destruction is verified and recorded (`sandbox_destroyed`, `destruction_verified`,
+  `destruction_recorded`). Nothing from the sandbox is exported, copied, or cited as a
+  real figure. There is no committed synthetic-fixture exception.
+- **This binds every agent and automation working on finance data.**
+- **Made-up, unsourced, hardcoded, or mock data that is discovered is reported** with its
+  location and its downstream readers (`discovered_location`, `downstream_readers`).
+  Removal follows §4 (snapshot first) and §7 (operator-gated write). It is not silently
+  deleted. Existing mock tables, if present, have not been measured by this amendment;
+  cleanup is a separate approved pass.
+
+Budgets, forecasts, and estimates as stored planning figures are not decided in this
+section.
 
 ---
 
@@ -251,6 +317,7 @@ A guard that has never been seen to fail is decoration.
 
 | Capability | When |
 |---|---|
+| `core-operating-defaults` | Always, before governed finance work. This skill inherits the estate-wide operating principles and does not restate them |
 | `nb-development-defaults` | Any task involving code, infrastructure, automation, storage, connectors, pipelines, APIs, schemas, deployment, or system design |
 
 Apply **startup-mode** with it unless the operator expressly overrides.

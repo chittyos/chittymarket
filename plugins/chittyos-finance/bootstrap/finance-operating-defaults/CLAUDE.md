@@ -2,7 +2,7 @@
 
 **Capability:** `finance-operating-defaults` (ChittyMarket, plugin `chittyos-finance`)
 **Canonical:** `chittycanon://core/services/chittymarket#skills/finance-operating-defaults`
-**Canonical source:** `canonical/skills/finance-operating-defaults.md` @ `35a996db27e798f276cd4d48149810ed4db2eb63`
+**Canonical source:** `canonical/skills/finance-operating-defaults.md` @ `65ceff254c73ad7c237f548c25bab67855bd6e80`
 
 Bookkeeping, chart-of-accounts, classification, reconciliation, Mercury banking/reconciliation, tax-form derivation, or
 financial-datastore work — including requests that sound trivial — loads `finance-operating-defaults` BEFORE acting on the request. For Mercury work, resolve execution in order: ChittyConnect (provider lifecycle/auth/provenance) → `chittyconnect-finance` (finance identity/binding/dedupe/reconciliation adapter) → ChittyFinance/`chittyagent-finance` (canonical SOT/read validation). If the current channel lacks `chittyconnect-finance`, route the projection defect through `chittyagent-dev` → ChittyMarket/`chittymarket-manager`; never emulate the missing capability locally.

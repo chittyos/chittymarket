@@ -14,7 +14,7 @@ projections instead, under `plugins/{plugin}/{skills,codex-skills,openclaw-skill
 | `chittyos-agent-bootstrap.md` | ChittyOS agent/bootstrap policy |
 
 **Generated — do not edit.** Run `scripts/generate-bootstrap-pointers.sh finance-operating-defaults` after changing the
-canonical document. Generated from `canonical/skills/finance-operating-defaults.md` @ `35a996db27e798f276cd4d48149810ed4db2eb63`.
+canonical document. Generated from `canonical/skills/finance-operating-defaults.md` @ `65ceff254c73ad7c237f548c25bab67855bd6e80`.
 
 ## Why openclaw and universal reuse the claude-code adapter
 
